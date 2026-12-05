@@ -15,6 +15,7 @@
    LAYOUT library grid of game cards; game page with options; builder as one column; play card over 2x2 tiles */
 :root{color-scheme:dark;--bg:#0c2f63;--bg2:#0a2752;--line:#2d5596;--paper:#f6f8fb;--ink:#0e1a2b;--sub:#4d5f7a;--mute:#a9c1e4;--red:#d63a2a;--gold:#f2b705;--green:#169a58;--violet:#7a3fc4;--ok:#1fbf6a;--bad:#ff5a4a;--blue:#2457a6}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:#fff;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
@@ -114,6 +115,12 @@ textarea{resize:vertical}
 .fb.ok h2{color:var(--ok)}.fb.no h2{color:var(--bad)}
 .fb .ans{margin:.35em 0 .6em;font-weight:600}
 .fb .why{margin:0;color:#dfe9f7}
+.work{background:var(--paper);color:var(--ink);border-radius:12px;padding:12px 16px;margin:.6em 0 .8em}
+.work b{display:block;font:800 15px "Barlow Condensed",sans-serif;color:var(--blue);margin-bottom:4px}
+.work ol{margin:0;padding-left:1.4em;font:600 clamp(18px,2.6vw,21px)/1.45 Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.work li{padding:2px 0}
+.work li:last-child{color:var(--green);font-weight:700}
+.miss .work{margin:.5em 0}
 .fb .src{margin:.6em 0 0;color:var(--mute);font-size:13px}
 .fb .btn{margin-top:14px}
 .podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:18px 0}
@@ -288,6 +295,7 @@ const STARTER_DECKS=[
 ["Tap drill for M10 x 1.5?",["8.50 mm","8.70 mm","10.20 mm","9.00 mm"],"10 − 1.5","10 − 1.5 = 8.50 mm. 8.70 mm is for M10 x 1.25."],
 ["Tap drill for M12 x 1.75?",["10.20 mm","10.80 mm","12.00 mm","10.50 mm"],"12 − 1.75","The chart lists 10.20 mm. 10.80 mm is for M12 x 1.25."],
 ["Quick rule to estimate an inch tap drill?",["Major diameter minus pitch","Major diameter plus pitch","Major diameter times TPI","Minor diameter plus pitch"],"Works for metric too.","Tap drill ≈ major diameter − pitch, about 75% thread. 1/4-20: .250 − .050 = .200, the chart says #7 = .201."],
+["Use the rule: approx tap drill for 1/2-13?",[".423 in",".500 in",".077 in",".437 in"],"Pitch = 1 ÷ 13","Major dia minus pitch gives .423. The chart's closest drill is 27/64, .4219."],
 ["Which drill is the largest?",["Z","A","#1","#80"],"Number drills run backwards.","Number drills get bigger as the number gets smaller, #80 is .0135 and #1 is .2280. Letter drills sit above that, A is .2340 and Z is .4130."],
 ["Which drill is the smallest?",["#80","#1","A","1/64"],"Biggest number.","#80 is .0135, even smaller than 1/64 (.0156)."],
 ["Tap drill for a 1/4-18 pipe thread (NPSC)?",["7/16","11/32","23/32","1/4"],"Pipe sizes are nominal, not the real diameter.","Chart: 1/4-18 pipe uses 7/16. Pipe thread sizes are nominal, so the drill is much bigger than 1/4."],
@@ -395,14 +403,52 @@ const STARTER_DECKS=[
 ["In a frame reading position | Ø.010 Ⓜ | A | B | C, which is the primary datum?",["A","B","C","Ⓜ"],"First datum listed.","Datums are listed in order of importance. The first, A, is primary."],
 ["Which standard covers GD&T in the United States?",["ASME Y14.5","ISO 9001","ANSI Z87.1","NEC"],"Written at the top of your sheet.","ASME Y14.5 is the US GD&T standard. ISO has its own GD&T standards used internationally."]
 ]]];
-const STARTER={id:'starter-print-reading',title:'Print Reading Units 7 to 13',updated:'2026-12-05',questions:STARTER_DECKS.flatMap(([topic,src,qs])=>qs.map(q=>({topic,src,q:q[0],a:q[1],hint:q[2],why:q[3],sym:q[4]||''})))};
+const MATH={
+"What is the pitch of a 1/4-20 thread?":["Pitch = 1 ÷ TPI","1 ÷ 20 = .050 in"],
+"What is the pitch of a 1/4-28 UNF thread?":["Pitch = 1 ÷ TPI","1 ÷ 28 = .0357 in"],
+"A double thread has a pitch of .050 in. What is its lead?":["Lead = starts × pitch","Double thread = 2 starts","2 × .050 = .100 in"],
+"Thread note .625-18 UNF-2A LH TRIPLE. What is the lead?":["Pitch = 1 ÷ TPI = 1 ÷ 18 = .0556","Triple thread = 3 starts","Lead = starts × pitch","3 × .0556 = .167 in"],
+"What is the major diameter in .625-18 UNF-2A?":["First number = major diameter",".625 = 5 ÷ 8 = 5/8 in"],
+"Tap drill for 1/4-20 UNC?":["Tap drill ≈ major dia − pitch","Major dia: 1/4 = .250","Pitch: 1 ÷ 20 = .050",".250 − .050 = .200","Closest chart drill: #7 = .2010"],
+"Tap drill for 1/4-28 UNF?":["Tap drill ≈ major dia − pitch","Major dia: 1/4 = .250","Pitch: 1 ÷ 28 = .0357",".250 − .0357 = .2143","Closest chart drill: #3 = .2130"],
+"Tap drill for 5/16-18 UNC?":["Tap drill ≈ major dia − pitch","Major dia: 5 ÷ 16 = .3125","Pitch: 1 ÷ 18 = .0556",".3125 − .0556 = .2569","Closest chart drill: F = .2570"],
+"Tap drill for 5/16-24 UNF?":["Tap drill ≈ major dia − pitch","Major dia: 5 ÷ 16 = .3125","Pitch: 1 ÷ 24 = .0417",".3125 − .0417 = .2708","Closest chart drill: I = .2720"],
+"Tap drill for 3/8-16 UNC?":["Tap drill ≈ major dia − pitch","Major dia: 3 ÷ 8 = .375","Pitch: 1 ÷ 16 = .0625",".375 − .0625 = .3125","Chart drill: 5/16 = .3125"],
+"Tap drill for 3/8-24 UNF?":["Tap drill ≈ major dia − pitch","Major dia: 3 ÷ 8 = .375","Pitch: 1 ÷ 24 = .0417",".375 − .0417 = .3333","Closest chart drill: Q = .3320"],
+"Tap drill for 1/2-13 UNC?":["Tap drill ≈ major dia − pitch","Major dia: 1/2 = .500","Pitch: 1 ÷ 13 = .0769",".500 − .0769 = .4231","Closest chart drill: 27/64 = .4219"],
+"Tap drill for 1/2-20 UNF?":["Tap drill ≈ major dia − pitch","Major dia: 1/2 = .500","Pitch: 1 ÷ 20 = .050",".500 − .050 = .450","Closest chart drill: 29/64 = .4531"],
+"Tap drill for 10-32?":["Number screw dia = .060 + (size × .013)","#10: .060 + (10 × .013) = .190","Pitch: 1 ÷ 32 = .0313",".190 − .0313 = .1587","Closest chart drill: #21 = .1590"],
+"Tap drill for 10-24?":["Number screw dia = .060 + (size × .013)","#10: .060 + (10 × .013) = .190","Pitch: 1 ÷ 24 = .0417",".190 − .0417 = .1483","Closest chart drill: #25 = .1495"],
+"Tap drill for 3/4-10 UNC?":["Tap drill ≈ major dia − pitch","Major dia: 3/4 = .750","Pitch: 1 ÷ 10 = .100",".750 − .100 = .650","Closest chart drill: 21/32 = .6562"],
+"Tap drill for M6 x 1?":["Metric tap drill = dia − pitch","6 − 1 = 5.00 mm","Chart: 5.00 mm"],
+"Tap drill for M8 x 1.25?":["Metric tap drill = dia − pitch","8 − 1.25 = 6.75 mm","Chart lists 6.70 mm"],
+"Tap drill for M10 x 1.5?":["Metric tap drill = dia − pitch","10 − 1.5 = 8.50 mm","Chart: 8.50 mm"],
+"Tap drill for M12 x 1.75?":["Metric tap drill = dia − pitch","12 − 1.75 = 10.25 mm","Chart lists 10.20 mm"],
+"Quick rule to estimate an inch tap drill?":["Tap drill ≈ major dia − pitch","Example 1/4-20: .250 − (1 ÷ 20)",".250 − .050 = .200","Chart: #7 = .2010"],
+"Use the rule: approx tap drill for 1/2-13?":["Pitch: 1 ÷ 13 = .077",".500 − .077 = .423"],
+"Decimal equivalent of 5/16?":["Divide top by bottom","5 ÷ 16 = .3125"],
+"Decimal equivalent of 3/16?":["Divide top by bottom","3 ÷ 16 = .1875"],
+"Decimal equivalent of 7/16?":["Divide top by bottom","7 ÷ 16 = .4375"],
+"Decimal equivalent of 1/64?":["Divide top by bottom","1 ÷ 64 = .0156"],
+"Same callout: Ø.625 ↧1.00, ⌴Ø.875 ↧.500. How deep is the counterbore?":["Counterbore line: ⌴Ø.875 ↧.500","↧ = depth, so .500 deep"],
+"How long is the angled face of a .12 X 45° chamfer?":["c = √(a² + b²)",".12² = .0144",".0144 + .0144 = .0288","√.0288 = .1697 ≈ .170"],
+"5 holes are equally spaced on a bolt circle. What is the angle between holes?":["Angle = 360° ÷ number of holes","360 ÷ 5 = 72°"],
+"6 holes equally spaced on a bolt circle. Angle between holes?":["Angle = 360° ÷ number of holes","360 ÷ 6 = 60°"],
+"8 holes equally spaced on a bolt circle. Angle between holes?":["Angle = 360° ÷ number of holes","360 ÷ 8 = 45°"],
+"An angled cut makes 34° with the edge. What is the angle on the other side of it, along the same straight edge?":["A straight line = 180°","180 − 34 = 146°"],
+"1.250 in as a fraction?":["1.250 = 1 + .250",".250 = 1 ÷ 4 = 1/4","1 + 1/4 = 1 1/4"],
+".375 in as a fraction?":["Eighths: .375 × 8 = 3","3/8"],
+".125 in as a fraction?":["Eighths: .125 × 8 = 1","1/8"],
+".562 in is closest to which fraction?":["Sixteenths: .562 × 16 = 8.99 ≈ 9","9/16 = .5625"]
+};
+const STARTER={id:'starter-print-reading',title:'Print Reading Units 7 to 13',updated:'2026-12-05',ver:2,questions:STARTER_DECKS.flatMap(([topic,src,qs])=>qs.map(q=>({topic,src,q:q[0],a:q[1],hint:q[2],why:q[3],sym:q[4]||'',math:MATH[q[0]]||[]})))};
 
 /* ---------- library and save files ---------- */
 const FORMAT='study-showdown';
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 let LIB=store.get('ss-lib')||[];
-if(!LIB.some(g=>g.id===STARTER.id))LIB.unshift(STARTER);
+{const si=LIB.findIndex(g=>g.id===STARTER.id);if(si<0)LIB.unshift(STARTER);else if((LIB[si].ver||1)<STARTER.ver)LIB[si]=STARTER;}
 const saveLib=()=>store.set('ss-lib',LIB);
 const best=()=>store.get('ss-best')||{};
 const uid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -412,7 +458,7 @@ function cleanQ(o){
   if(!o||typeof o!=='object')return null;
   const a=Array.isArray(o.a)?o.a:(o.correct!=null?[o.correct,...(o.wrong||[])]:null);
   if(!a||a.length<2||!o.q)return null;
-  return {topic:String(o.topic||'General').slice(0,80),src:String(o.src||'').slice(0,120),q:String(o.q).slice(0,400),a:a.slice(0,4).map(x=>String(x).slice(0,200)),hint:String(o.hint||'').slice(0,300),why:String(o.why||'').slice(0,600),sym:P[o.sym]?o.sym:''};
+  return {topic:String(o.topic||'General').slice(0,80),src:String(o.src||'').slice(0,120),q:String(o.q).slice(0,400),a:a.slice(0,4).map(x=>String(x).slice(0,200)),hint:String(o.hint||'').slice(0,300),why:String(o.why||'').slice(0,600),sym:P[o.sym]?o.sym:'',math:(Array.isArray(o.math)?o.math:typeof o.math==='string'?o.math.split('\n'):[]).map(x=>String(x).trim().slice(0,160)).filter(Boolean).slice(0,10)};
 }
 function fileOf(g){return JSON.stringify({format:FORMAT,version:1,id:g.id,title:g.title,updated:g.updated,questions:g.questions},null,1)}
 function parseFile(txt){
@@ -503,16 +549,17 @@ function renderQs(){
     '<input type="text" data-f="q" value="'+esc(q.q)+'" placeholder="Question">'+
     '<div class="two"><input type="text" class="ok" data-f="a0" value="'+esc(q.a[0])+'" placeholder="Correct answer"><input type="text" data-f="a1" value="'+esc(q.a[1]||'')+'" placeholder="Wrong answer"><input type="text" data-f="a2" value="'+esc(q.a[2]||'')+'" placeholder="Wrong answer"><input type="text" data-f="a3" value="'+esc(q.a[3]||'')+'" placeholder="Wrong answer"></div>'+
     '<input type="text" data-f="hint" value="'+esc(q.hint)+'" placeholder="Hint">'+
+    '<textarea rows="3" data-f="math" placeholder="Math steps, one per line">'+esc((q.math||[]).join("\n"))+'</textarea>'+
     '<textarea rows="2" data-f="why" placeholder="Why it is right">'+esc(q.why)+'</textarea>'+
     '<div class="two"><input type="text" data-f="topic" value="'+esc(q.topic)+'" placeholder="Topic"><input type="text" data-f="src" value="'+esc(q.src)+'" placeholder="Source"></div>'+
     '<button class="del" data-del="'+i+'">Delete question</button></div></details>').join('');
 }
-$('qlist').addEventListener('input',e=>{const el=e.target,f=el.dataset.f;if(!f)return;const i=+el.closest('.qedit').dataset.i,q=ED.questions[i];if(f[0]==='a'&&f.length===2)q.a[+f[1]]=el.value;else q[f]=el.value;if(f==='q'||f==='a0'){const s=el.closest('.qedit').querySelector('summary .t');s.firstChild.textContent=q.q||'New question';s.querySelector('small').textContent=q.a[0]||''}});
+$('qlist').addEventListener('input',e=>{const el=e.target,f=el.dataset.f;if(!f)return;const i=+el.closest('.qedit').dataset.i,q=ED.questions[i];if(f[0]==='a'&&f.length===2)q.a[+f[1]]=el.value;else if(f==='math')q.math=el.value.split('\n');else q[f]=el.value;if(f==='q'||f==='a0'){const s=el.closest('.qedit').querySelector('summary .t');s.firstChild.textContent=q.q||'New question';s.querySelector('small').textContent=q.a[0]||''}});
 $('qlist').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){ED.questions.splice(+d.dataset.del,1);renderQs()}});
-$('addQ').onclick=()=>{ED.questions.push({topic:$('eTopic').value.trim()||'General',src:'',q:'',a:['','','',''],hint:'',why:'',sym:''});renderQs();const all=$('qlist').querySelectorAll('.qedit');const last=all[all.length-1];last.open=true;last.scrollIntoView({behavior:'smooth',block:'center'});last.querySelector('input').focus({preventScroll:true})};
+$('addQ').onclick=()=>{ED.questions.push({topic:$('eTopic').value.trim()||'General',src:'',q:'',a:['','','',''],hint:'',why:'',sym:'',math:[]});renderQs();const all=$('qlist').querySelectorAll('.qedit');const last=all[all.length-1];last.open=true;last.scrollIntoView({behavior:'smooth',block:'center'});last.querySelector('input').focus({preventScroll:true})};
 function finishEdit(){
   ED.title=$('eTitle').value.trim()||'Untitled game';
-  ED.questions=ED.questions.map(q=>({...q,a:q.a.map(s=>String(s||'').trim()).filter(Boolean)})).filter(q=>q.q.trim()&&q.a.length>=2);
+  ED.questions=ED.questions.map(q=>({...q,math:(q.math||[]).map(x=>String(x).trim()).filter(Boolean),a:q.a.map(s=>String(s||'').trim()).filter(Boolean)})).filter(q=>q.q.trim()&&q.a.length>=2);
   if(!ED.questions.length){flash($('genMsg'),'Add at least one question with a question and two answers first.',true);return null}
   ED.updated=today();delete ED.isNew;
   let g=ED;
@@ -539,10 +586,11 @@ async function pdfText(file){
 function prompt(material,n,topic,avoid){
   return 'You are writing multiple choice practice questions for a trade school student (industrial maintenance, print reading, electrical). Use ONLY the study material below and any attached photos of notes, charts or textbook pages. Read tables and charts carefully, copy numbers exactly as printed. When the material is handwritten notes, fix spelling but keep the meaning, and use the plain textbook words the material uses.\n\n'+
   'Write '+n+' questions. Mix definitions, reading values from charts or tables, and short calculations when the material has formulas. Each question has exactly one clearly correct answer and three believable wrong answers of similar length. No "all of the above" or "none of the above". Do not use em dashes, use commas.\n\n'+
-  'For each question also write: a hint that points toward the answer without giving it away, and "why", one to three sentences explaining why the answer is right (show the math when there is any), and "src", a few words naming where in the material it came from.\n'+
+  'MATH IS THE MAIN PART OF THE ANSWER. Whenever a question involves any number, formula, conversion, chart lookup or calculation, fill "math" with the worked steps, one short step per item: first the formula or rule, then each number plugged in with its arithmetic shown, ending with the result (and for chart questions, the chart value). Check every calculation. Wrong answers should be the results of common math mistakes. Lean toward calculation questions whenever the material has numbers or formulas. For questions with no math, leave "math" as an empty array.\n'+
+  'For each question also write: a hint that points toward the first step without giving the answer, "why", one or two sentences on why the answer is right, and "src", a few words naming where in the material it came from.\n'+
   'If a question is about one of these drawn symbols, set "sym" to its key and do not describe the symbol in the question text: '+Object.entries(SYMNAMES).map(([k,v])=>k+'='+v).join(', ')+'. Otherwise leave sym empty.\n'+
   (avoid.length?'\nThe game already has these questions, do not repeat them:\n- '+avoid.slice(-60).join('\n- ')+'\n':'')+
-  '\nReply with only a JSON array, each item shaped like: {"topic":"'+topic.replace(/"/g,'')+'","q":"...","correct":"...","wrong":["...","...","..."],"hint":"...","why":"...","src":"...","sym":""}\n\nSTUDY MATERIAL:\n'+(material||'(See the attached photos.)');
+  '\nReply with only a JSON array, each item shaped like: {"topic":"'+topic.replace(/"/g,'')+'","q":"...","correct":"...","wrong":["...","...","..."],"hint":"...","math":["formula","plug in numbers","result"],"why":"...","src":"...","sym":""}\n\nSTUDY MATERIAL:\n'+(material||'(See the attached photos.)');
 }
 $('genBtn').onclick=async()=>{
   const msg=$('genMsg');
@@ -617,11 +665,12 @@ function answer(k){
   else{G.streak=0;G.missed.push(q)}
   [...$('tiles').children].forEach((t,j)=>{const o=G.opts[j];t.disabled=true;if(o.ok){t.classList.add('right');t.insertAdjacentHTML('beforeend','<span class="mark">✓</span>')}else t.classList.add('dim');if(j===k&&!o.ok){t.classList.add('picked','wrong');t.classList.remove('dim')}});
   const c=q.a[0],cTxt=c[0]==='@'?'the symbol marked ✓':c,fb=$('fb');fb.className='fb '+(ok?'ok':'no');
-  fb.innerHTML='<h2>'+(ok?'Correct +'+pts.toLocaleString():(k<0?'Time is up':'Not this time'))+'</h2>'+(ok?'':'<p class="ans">Answer: '+esc(cTxt)+'</p>')+(q.why?'<p class="why">'+esc(q.why)+'</p>':'')+(q.src?'<p class="src">From: '+esc(q.src)+'</p>':'')+'<button class="btn" id="nx">'+(G.i+1<G.qs.length?'Next question':'See results')+'</button>';
+  fb.innerHTML='<h2>'+(ok?'Correct +'+pts.toLocaleString():(k<0?'Time is up':'Not this time'))+'</h2>'+(ok?'':'<p class="ans">Answer: '+esc(cTxt)+'</p>')+work(q)+(q.why?'<p class="why">'+esc(q.why)+'</p>':'')+(q.src?'<p class="src">From: '+esc(q.src)+'</p>':'')+'<button class="btn" id="nx">'+(G.i+1<G.qs.length?'Next question':'See results')+'</button>';
   fb.hidden=false;$('pScore').textContent=G.score.toLocaleString()+' pts';$('pStreak').textContent='Streak '+G.streak;
   $('nx').onclick=next;$('nx').focus({preventScroll:true});
   if(innerWidth<760)fb.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+const work=q=>q.math&&q.math.length?'<div class="work"><b>Work it out</b><ol>'+q.math.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ol></div>':'';
 function next(){G.i++;if(G.i<G.qs.length){ask();window.scrollTo(0,0)}else finish()}
 function finish(){
   clearInterval(tick);const n=G.qs.length,pct=Math.round(G.right/n*100);
@@ -630,7 +679,7 @@ function finish(){
   $('endSub').textContent=CUR.title+(G.replay?', missed questions':'')+', '+(G.mode==='timed'?'timed':'study')+' mode.';
   $('podium').innerHTML=[[G.score.toLocaleString(),'points'],[G.right+'/'+n,'correct'],[pct+'%','accuracy'],[G.top,'best streak']].map(s=>'<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join('');
   $('missHead').hidden=$('redo').hidden=!G.missed.length;
-  $('missList').innerHTML=G.missed.map(q=>{const c=q.a[0];return '<div class="miss"><p><strong>'+esc(q.q)+'</strong></p>'+(q.sym?'<p>'+SY(q.sym,40)+'</p>':'')+'<p class="a">'+(c[0]==='@'&&P[c.slice(1)]?SY(c.slice(1),36):esc(c))+'</p>'+(q.why?'<p class="w">'+esc(q.why)+'</p>':'')+'</div>'}).join('');
+  $('missList').innerHTML=G.missed.map(q=>{const c=q.a[0];return '<div class="miss"><p><strong>'+esc(q.q)+'</strong></p>'+(q.sym?'<p>'+SY(q.sym,40)+'</p>':'')+'<p class="a">'+(c[0]==='@'&&P[c.slice(1)]?SY(c.slice(1),36):esc(c))+'</p>'+work(q)+(q.why?'<p class="w">'+esc(q.why)+'</p>':'')+'</div>'}).join('');
   show('end');
 }
 $('again').onclick=()=>start(G.replay?G.qs:G.pool,G.replay);
