@@ -121,6 +121,7 @@ textarea{resize:vertical}
 .work li{padding:2px 0}
 .work li:last-child{color:var(--green);font-weight:700}
 .miss .work{margin:.5em 0}
+.isym{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em;margin:0 .08em}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:.6em 0 .8em}
 .cmp div{background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;border:3px solid var(--bad)}
 .cmp div.c{border-color:var(--ok)}
@@ -256,6 +257,7 @@ const NAME2SYM={straightness:'straight',flatness:'flat',circularity:'circ',cylin
 const symFor=t=>{t=String(t||'');if(t[0]==='@')return P[t.slice(1)]?t.slice(1):'';const k=t.toLowerCase().replace(/\s*\([^)]*\)\s*$/,'').trim();return NAME2SYM[k]||NAME2SYM[t.toLowerCase().trim()]||''};
 const nameFor=t=>t[0]==='@'?(SYMNAMES[t.slice(1)]||'').replace(/^./,c=>c.toUpperCase()):t;
 const cmp=(picked,correct)=>{const a=symFor(picked),b=symFor(correct);if(!a||!b||a===b)return '';return '<div class="cmp"><div><svg width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+P[a]+'</svg><span><small>You picked</small>'+esc(nameFor(picked))+'</span></div><div class="c"><svg width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+P[b]+'</svg><span><small>Correct</small>'+esc(nameFor(correct))+'</span></div></div>'};
+const rich=t=>esc(t).replace(/\{(\w+)\}/g,(m,k)=>P[k]?'<svg class="isym" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-label="'+esc(SYMNAMES[k]||k)+'">'+P[k]+'</svg>':m);
 const SY=(k,s=64)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[k]||'')+'</svg>';
 const SHAPES=['<path d="M15 3L28 27H2Z"/>','<path d="M15 2L28 15L15 28L2 15Z"/>','<circle cx="15" cy="15" r="12"/>','<rect x="3" y="3" width="24" height="24"/>'];
 const shp=i=>'<svg class="sh" viewBox="0 0 30 30" fill="currentColor">'+SHAPES[i]+'</svg>';
@@ -291,27 +293,27 @@ const STARTER_DECKS=[
 ["Besides holding parts together, what is the other main job of screw threads?",["Transmit motion, turning rotation into straight-line motion","Conduct electricity","Seal against pressure only","Mark the part number"],"Think lead screw on a lathe or vise.","Screws hold work and transmit motion. A lead screw turns rotation into linear motion."]
 ]],
 ['Tap Drills','Starrett tap drill chart',[
-["Tap drill for 1/4-20 UNC?",["#7 (.2010)","#3 (.2130)","F (.2570)","1/4 (.2500)"],"Check: .250 − .050","On the Starrett chart 1/4-20 lines up with #7, .2010. Quick check: .250 − .050 pitch = .200."],
-["Tap drill for 1/4-28 UNF?",["#3 (.2130)","#7 (.2010)","7/32 (.2188)","#1 (.2280)"],"Fine thread, slightly bigger drill.","1/4-28 uses #3, .2130. A fine thread is shallower, so its tap drill is bigger than the 1/4-20's #7."],
-["Tap drill for 5/16-18 UNC?",["F (.2570)","I (.2720)","#7 (.2010)","5/16 (.3125)"],"A letter drill.","Chart: 5/16-18 uses F, .2570. Check: .3125 − .0556 = .257."],
-["Tap drill for 5/16-24 UNF?",["I (.2720)","F (.2570)","Q (.3320)","H (.2660)"],"Fine, so bigger than F.","Chart: 5/16-24 uses I, .2720."],
-["Tap drill for 3/8-16 UNC?",["5/16 (.3125)","Q (.3320)","U (.3680)","3/8 (.3750)"],"A fraction drill.","Chart: 3/8-16 uses 5/16, .3125. Check: .375 − .0625 = .3125."],
-["Tap drill for 3/8-24 UNF?",["Q (.3320)","5/16 (.3125)","R (.3390)","U (.3680)"],".375 − .042","Chart: 3/8-24 uses Q, .3320."],
-["Tap drill for 1/2-13 UNC?",["27/64 (.4219)","29/64 (.4531)","7/16 (.4375)","1/2 (.5000)"],"Pitch is 1/13 = .077","Chart: 1/2-13 uses 27/64, .4219. Check: .500 − .077 = .423."],
-["Tap drill for 1/2-20 UNF?",["29/64 (.4531)","27/64 (.4219)","15/32 (.4688)","31/64 (.4844)"],".500 − .050","Chart: 1/2-20 uses 29/64, .4531."],
-["Tap drill for 10-32?",["#21 (.1590)","#25 (.1495)","#29 (.1360)","#36 (.1065)"],"10-32 is the fine one.","Chart: 10-32 uses #21, .1590. 10-24 uses #25."],
-["Tap drill for 10-24?",["#25 (.1495)","#21 (.1590)","#16 (.1770)","#29 (.1360)"],"Coarse, so smaller than #21.","Chart: 10-24 uses #25, .1495."],
-["Tap drill for 3/4-10 UNC?",["21/32 (.6562)","11/16 (.6875)","5/8 (.6250)","3/4 (.7500)"],".750 − .100","Chart: 3/4-10 uses 21/32, .6562. 11/16 is for 3/4-16."],
+["Tap drill for 1/4-20 UNC?",["#7 drill, .2010","#3 drill, .2130","Letter F drill, .2570","1/4 in drill, .2500"],"Check: .250 − .050","On the Starrett chart 1/4-20 lines up with #7, .2010. Quick check: .250 − .050 pitch = .200."],
+["Tap drill for 1/4-28 UNF?",["#3 drill, .2130","#7 drill, .2010","7/32 in drill, .2188","#1 drill, .2280"],"Fine thread, slightly bigger drill.","1/4-28 uses #3, .2130. A fine thread is shallower, so its tap drill is bigger than the 1/4-20's #7."],
+["Tap drill for 5/16-18 UNC?",["Letter F drill, .2570","Letter I drill, .2720","#7 drill, .2010","5/16 in drill, .3125"],"A letter drill.","Chart: 5/16-18 uses letter F, .2570. Check: .3125 − .0556 = .257."],
+["Tap drill for 5/16-24 UNF?",["Letter I drill, .2720","Letter F drill, .2570","Letter Q drill, .3320","Letter H drill, .2660"],"Fine, so bigger than F.","Chart: 5/16-24 uses letter I, .2720."],
+["Tap drill for 3/8-16 UNC?",["5/16 in drill, .3125","Letter Q drill, .3320","Letter U drill, .3680","3/8 in drill, .3750"],"A fraction drill.","Chart: 3/8-16 uses 5/16, .3125. Check: .375 − .0625 = .3125."],
+["Tap drill for 3/8-24 UNF?",["Letter Q drill, .3320","5/16 in drill, .3125","Letter R drill, .3390","Letter U drill, .3680"],".375 − .042","Chart: 3/8-24 uses letter Q, .3320."],
+["Tap drill for 1/2-13 UNC?",["27/64 in drill, .4219","29/64 in drill, .4531","7/16 in drill, .4375","1/2 in drill, .5000"],"Pitch is 1/13 = .077","Chart: 1/2-13 uses 27/64, .4219. Check: .500 − .077 = .423."],
+["Tap drill for 1/2-20 UNF?",["29/64 in drill, .4531","27/64 in drill, .4219","15/32 in drill, .4688","31/64 in drill, .4844"],".500 − .050","Chart: 1/2-20 uses 29/64, .4531."],
+["Tap drill for 10-32?",["#21 drill, .1590","#25 drill, .1495","#29 drill, .1360","#36 drill, .1065"],"10-32 is the fine one.","Chart: 10-32 uses #21, .1590. 10-24 uses #25."],
+["Tap drill for 10-24?",["#25 drill, .1495","#21 drill, .1590","#16 drill, .1770","#29 drill, .1360"],"Coarse, so smaller than #21.","Chart: 10-24 uses #25, .1495."],
+["Tap drill for 3/4-10 UNC?",["21/32 in drill, .6562","11/16 in drill, .6875","5/8 in drill, .6250","3/4 in drill, .7500"],".750 − .100","Chart: 3/4-10 uses 21/32, .6562. 11/16 is for 3/4-16."],
 ["Tap drill for M6 x 1?",["5.00 mm","6.00 mm","4.20 mm","5.50 mm"],"Metric: diameter minus pitch.","6 − 1 = 5.00 mm, and the chart lists 5.00 mm."],
 ["Tap drill for M8 x 1.25?",["6.70 mm","7.00 mm","8.00 mm","6.00 mm"],"8 − 1.25","The chart lists 6.70 mm for M8 x 1.25. 7.00 mm is for the fine M8 x 1."],
 ["Tap drill for M10 x 1.5?",["8.50 mm","8.70 mm","10.20 mm","9.00 mm"],"10 − 1.5","10 − 1.5 = 8.50 mm. 8.70 mm is for M10 x 1.25."],
 ["Tap drill for M12 x 1.75?",["10.20 mm","10.80 mm","12.00 mm","10.50 mm"],"12 − 1.75","The chart lists 10.20 mm. 10.80 mm is for M12 x 1.25."],
 ["Quick rule to estimate an inch tap drill?",["Major diameter minus pitch","Major diameter plus pitch","Major diameter times TPI","Minor diameter plus pitch"],"Works for metric too.","Tap drill ≈ major diameter − pitch, about 75% thread. 1/4-20: .250 − .050 = .200, the chart says #7 = .201."],
 ["Use the rule: approx tap drill for 1/2-13?",[".423 in",".500 in",".077 in",".437 in"],"Pitch = 1 ÷ 13","Major dia minus pitch gives .423. The chart's closest drill is 27/64, .4219."],
-["Which drill is the largest?",["Z","A","#1","#80"],"Number drills run backwards.","Number drills get bigger as the number gets smaller, #80 is .0135 and #1 is .2280. Letter drills sit above that, A is .2340 and Z is .4130."],
-["Which drill is the smallest?",["#80","#1","A","1/64"],"Biggest number.","#80 is .0135, even smaller than 1/64 (.0156)."],
-["Tap drill for a 1/4-18 pipe thread (NPSC)?",["7/16","11/32","23/32","1/4"],"Pipe sizes are nominal, not the real diameter.","Chart: 1/4-18 pipe uses 7/16. Pipe thread sizes are nominal, so the drill is much bigger than 1/4."],
-["Tap drill for a 1/2-14 pipe thread (NPSC)?",["23/32","59/64","7/16","1/2"],"Bigger than 1/2.","Chart: 1/2-14 pipe uses 23/32. 59/64 is for 3/4-14."],
+["Which drill is the largest?",["Letter Z drill","Letter A drill","#1 drill","#80 drill"],"Number drills run backwards.","Number drills get bigger as the number gets smaller, #80 is .0135 and #1 is .2280. Letter drills sit above that, A is .2340 and Z is .4130."],
+["Which drill is the smallest?",["#80 drill","#1 drill","Letter A drill","1/64 in drill"],"Biggest number.","#80 is .0135, even smaller than 1/64 (.0156)."],
+["Tap drill for a 1/4-18 pipe thread (NPSC)?",["7/16 in drill","11/32 in drill","23/32 in drill","1/4 in drill"],"Pipe sizes are nominal, not the real diameter.","Chart: 1/4-18 pipe uses 7/16. Pipe thread sizes are nominal, so the drill is much bigger than 1/4."],
+["Tap drill for a 1/2-14 pipe thread (NPSC)?",["23/32 in drill","59/64 in drill","7/16 in drill","1/2 in drill"],"Bigger than 1/2.","Chart: 1/2-14 pipe uses 23/32. 59/64 is for 3/4-14."],
 ["Decimal equivalent of 5/16?",[".3125",".3160",".5160",".2500"],"Half of 5/8 (.625).","5 ÷ 16 = .3125."],
 ["Decimal equivalent of 3/16?",[".1875",".1660",".3125",".1625"],"Half of 3/8 (.375).","3 ÷ 16 = .1875."],
 ["Decimal equivalent of 7/16?",[".4375",".4219",".4531",".7160"],"1/16 less than 1/2.","7 ÷ 16 = .4375."],
@@ -334,9 +336,9 @@ const STARTER_DECKS=[
 ["A blind hole...",["Does not go all the way through the part","Goes all the way through","Is always threaded","Has no tolerance"],"Opposite of THRU.","A blind hole stops at a depth. A THRU hole goes all the way through."],
 ["What angle is the cone at the bottom of a drilled blind hole?",["118°","82°","90°","60°"],"Standard drill point.","A standard twist drill point is 118°, so a drilled blind hole has that cone at the bottom."],
 ["Callout: Ø.129 THRU. What does it mean?",["Drill a .129 diameter hole all the way through","Drill .129 deep","Tap a .129 thread","Counterbore to .129"],"THRU.","Ø = diameter, THRU = all the way through the part."],
-["Callout: Ø.625 ↧1.00, ⌴Ø.875 ↧.500. What is the counterbore diameter?",[".875",".625","1.00",".500"],"Read the line with the counterbore symbol.","The ⌴ line is the counterbore: Ø.875, .500 deep."],
-["Same callout: Ø.625 ↧1.00, ⌴Ø.875 ↧.500. How deep is the counterbore?",[".500","1.00",".875",".625"],"Depth symbol on the counterbore line.","The counterbore line reads ↧.500, so it is .500 deep."],
-["Same callout: Ø.625 ↧1.00, ⌴Ø.875 ↧.500. How deep is the Ø.625 hole?",["1.00",".500",".875",".375"],"First line.","The first line is the hole itself: Ø.625, 1.00 deep."],
+["Callout: Ø.625 {depth}1.00, {cbore}Ø.875 {depth}.500. What is the counterbore diameter?",[".875",".625","1.00",".500"],"Read the line with the counterbore symbol.","The {cbore} line is the counterbore: Ø.875, {depth}.500 deep."],
+["Same callout: Ø.625 {depth}1.00, {cbore}Ø.875 {depth}.500. How deep is the counterbore?",[".500","1.00",".875",".625"],"Depth symbol on the counterbore line.","The counterbore line reads {depth}.500, so it is .500 deep."],
+["Same callout: Ø.625 {depth}1.00, {cbore}Ø.875 {depth}.500. How deep is the Ø.625 hole?",["1.00",".500",".875",".375"],"First line.","The first line is the hole itself: Ø.625, 1.00 deep."],
 ["A tapped hole is...",["A hole with internal threads cut by a tap","A hole with a cone on top","A hole that is reamed","A hole with a flat bottom"],"Tap cuts thread.","A tap cuts internal threads into a drilled hole."]
 ]],
 ['Dimensioning','Section 9 notes',[
@@ -379,17 +381,17 @@ const STARTER_DECKS=[
 ["Name this GD&T symbol.",["Symmetry","Straightness","Flatness","Profile of a surface"],"Three lines, middle one longest.","This is symmetry. Like concentricity, your book shows it as NONE in the current ASME Y14.5 but it is in ISO.","sym"],
 ["Name this GD&T symbol.",["Circular runout","Total runout","Angularity","Position"],"One arrow.","One arrow is circular runout. Two arrows is total runout.","crun"],
 ["Name this GD&T symbol.",["Total runout","Circular runout","Parallelism","Cylindricity"],"Two arrows.","Two arrows on a base line is total runout.","trun"],
-["Name this modifier.",["Maximum material condition (MMC)","Least material condition (LMC)","Free state","Tangent plane"],"M.","Circled M = maximum material condition. In ASME it is also used for maximum material boundary.","mM"],
-["Name this modifier.",["Least material condition (LMC)","Maximum material condition (MMC)","Projected tolerance zone","Unequally disposed profile"],"L.","Circled L = least material condition.","mL"],
-["Name this modifier.",["Projected tolerance zone","Profile","Position","Parallelism"],"P.","Circled P = projected tolerance zone, often used on threaded holes so the zone extends above the part.","mP"],
-["Name this modifier.",["Free state","Flatness","Feature of size","Full indicator movement"],"F.","Circled F = free state, the part is checked without being clamped or restrained.","mF"],
-["Name this modifier.",["Tangent plane","Total runout","Translation","Thread"],"T.","Circled T = tangent plane.","mT"],
+["Name this modifier.",["Maximum material condition (MMC)","Least material condition (LMC)","Free state","Tangent plane"],"Think most material.","Circled M = maximum material condition. In ASME it is also used for maximum material boundary.","mM"],
+["Name this modifier.",["Least material condition (LMC)","Maximum material condition (MMC)","Projected tolerance zone","Unequally disposed profile"],"Think least material.","Circled L = least material condition.","mL"],
+["Name this modifier.",["Projected tolerance zone","Profile","Position","Parallelism"],"Often on threaded holes.","Circled P = projected tolerance zone, often used on threaded holes so the zone extends above the part.","mP"],
+["Name this modifier.",["Free state","Flatness","Feature of size","Full indicator movement"],"The part is not clamped.","Circled F = free state, the part is checked without being clamped or restrained.","mF"],
+["Name this modifier.",["Tangent plane","Total runout","Translation","Thread"],"A plane touching the high points.","Circled T = tangent plane.","mT"],
 ["Name this modifier.",["Unequally disposed profile","Unilateral","Unified thread","Universal"],"U, used with profile.","Circled U = unequally disposed profile. ISO writes it as UZ.","mU"],
-["Name this modifier.",["Independency","Inspection","Internal","Intersection"],"I.","Circled I = independency. Your book shows it as NONE in ISO.","mI"],
+["Name this modifier.",["Independency","Inspection","Internal","Intersection"],"Form at MMC is not required.","Circled I = independency. Your book shows it as NONE in ISO.","mI"],
 ["Name this ASME symbol.",["Translation","Dynamic profile","Datum target","Direction"],"Open triangle on its side.","The sideways open triangle is translation, ASME only.","trans"],
 ["Name this ASME symbol.",["Dynamic profile","Translation","Datum feature","Angularity"],"Small triangle.","The small upright triangle is dynamic profile, ASME only, NONE in ISO.","dyn"],
 ["Name this symbol.",["Datum feature","Basic dimension","Feature control frame","Position"],"Triangle and a lettered box.","A triangle attached to a box with a letter identifies a datum feature.","datum"],
-["Name this symbol.",["All around","All over","Position","Circularity"],"Circle at the bend in the leader.","A circle on the leader is all around. All over has two circles. You noted these from welding symbols too.","allar"],
+["Name this symbol.",["All around","All over","Position","Circularity"],"Circle at the bend in the leader.","A circle on the leader is all around. All over has two circles. Your notes also mark these on welding symbols.","allar"],
 ["Which symbol is perpendicularity?",["@perp","@para","@ang","@straight"],"Upside down T.","Perpendicularity looks like an upside down T."],
 ["Which symbol is total runout?",["@trun","@crun","@para","@cyl"],"Two arrows.","Total runout has two arrows on a base line."]
 ]],
@@ -412,7 +414,7 @@ const STARTER_DECKS=[
 ["A cylindricity tolerance zone is...",["Two concentric cylinders","Two concentric circles","Two parallel planes","A sphere"],"Whole length at once.","Cylindricity: the whole surface fits between two concentric cylinders."],
 ["A Ø in front of a position tolerance means the tolerance zone is...",["A cylinder","Two parallel planes","A square","A sphere"],"Diameter symbol in the frame.","The Ø makes the zone a cylinder that the hole's axis must stay inside."],
 ["In a feature control frame, what comes right after the symbol?",["The tolerance (with Ø and any modifier)","The primary datum","The basic dimension","The part number"],"Symbol, tolerance, datums.","Order: symbol, tolerance with Ø and modifiers, then datums as primary, secondary, tertiary."],
-["In a frame reading position | Ø.010 Ⓜ | A | B | C, which is the primary datum?",["A","B","C","Ⓜ"],"First datum listed.","Datums are listed in order of importance. The first, A, is primary."],
+["In a frame reading {pos} | Ø.010 {mM} | A | B | C, which is the primary datum?",["A","B","C","The {mM} modifier"],"First datum listed.","Datums are listed in order of importance. The first, A, is primary."],
 ["Which standard covers GD&T in the United States?",["ASME Y14.5","ISO 9001","ANSI Z87.1","NEC"],"Written at the top of your sheet.","ASME Y14.5 is the US GD&T standard. ISO has its own GD&T standards used internationally."]
 ]]];
 const MATH={
@@ -423,10 +425,10 @@ const MATH={
 "What is the major diameter in .625-18 UNF-2A?":["First number = major diameter",".625 = 5 ÷ 8 = 5/8 in"],
 "Tap drill for 1/4-20 UNC?":["Tap drill ≈ major dia − pitch","Major dia: 1/4 = .250","Pitch: 1 ÷ 20 = .050",".250 − .050 = .200","Closest chart drill: #7 = .2010"],
 "Tap drill for 1/4-28 UNF?":["Tap drill ≈ major dia − pitch","Major dia: 1/4 = .250","Pitch: 1 ÷ 28 = .0357",".250 − .0357 = .2143","Closest chart drill: #3 = .2130"],
-"Tap drill for 5/16-18 UNC?":["Tap drill ≈ major dia − pitch","Major dia: 5 ÷ 16 = .3125","Pitch: 1 ÷ 18 = .0556",".3125 − .0556 = .2569","Closest chart drill: F = .2570"],
-"Tap drill for 5/16-24 UNF?":["Tap drill ≈ major dia − pitch","Major dia: 5 ÷ 16 = .3125","Pitch: 1 ÷ 24 = .0417",".3125 − .0417 = .2708","Closest chart drill: I = .2720"],
+"Tap drill for 5/16-18 UNC?":["Tap drill ≈ major dia − pitch","Major dia: 5 ÷ 16 = .3125","Pitch: 1 ÷ 18 = .0556",".3125 − .0556 = .2569","Closest chart drill: letter F = .2570"],
+"Tap drill for 5/16-24 UNF?":["Tap drill ≈ major dia − pitch","Major dia: 5 ÷ 16 = .3125","Pitch: 1 ÷ 24 = .0417",".3125 − .0417 = .2708","Closest chart drill: letter I = .2720"],
 "Tap drill for 3/8-16 UNC?":["Tap drill ≈ major dia − pitch","Major dia: 3 ÷ 8 = .375","Pitch: 1 ÷ 16 = .0625",".375 − .0625 = .3125","Chart drill: 5/16 = .3125"],
-"Tap drill for 3/8-24 UNF?":["Tap drill ≈ major dia − pitch","Major dia: 3 ÷ 8 = .375","Pitch: 1 ÷ 24 = .0417",".375 − .0417 = .3333","Closest chart drill: Q = .3320"],
+"Tap drill for 3/8-24 UNF?":["Tap drill ≈ major dia − pitch","Major dia: 3 ÷ 8 = .375","Pitch: 1 ÷ 24 = .0417",".375 − .0417 = .3333","Closest chart drill: letter Q = .3320"],
 "Tap drill for 1/2-13 UNC?":["Tap drill ≈ major dia − pitch","Major dia: 1/2 = .500","Pitch: 1 ÷ 13 = .0769",".500 − .0769 = .4231","Closest chart drill: 27/64 = .4219"],
 "Tap drill for 1/2-20 UNF?":["Tap drill ≈ major dia − pitch","Major dia: 1/2 = .500","Pitch: 1 ÷ 20 = .050",".500 − .050 = .450","Closest chart drill: 29/64 = .4531"],
 "Tap drill for 10-32?":["Number screw dia = .060 + (size × .013)","#10: .060 + (10 × .013) = .190","Pitch: 1 ÷ 32 = .0313",".190 − .0313 = .1587","Closest chart drill: #21 = .1590"],
@@ -442,18 +444,18 @@ const MATH={
 "Decimal equivalent of 3/16?":["Divide top by bottom","3 ÷ 16 = .1875"],
 "Decimal equivalent of 7/16?":["Divide top by bottom","7 ÷ 16 = .4375"],
 "Decimal equivalent of 1/64?":["Divide top by bottom","1 ÷ 64 = .0156"],
-"Same callout: Ø.625 ↧1.00, ⌴Ø.875 ↧.500. How deep is the counterbore?":["Counterbore line: ⌴Ø.875 ↧.500","↧ = depth, so .500 deep"],
+"Same callout: Ø.625 {depth}1.00, {cbore}Ø.875 {depth}.500. How deep is the counterbore?":["Counterbore line: {cbore}Ø.875 {depth}.500","{depth} means depth, so .500 deep"],
 "How long is the angled face of a .12 X 45° chamfer?":["c = √(a² + b²)",".12² = .0144",".0144 + .0144 = .0288","√.0288 = .1697 ≈ .170"],
 "5 holes are equally spaced on a bolt circle. What is the angle between holes?":["Angle = 360° ÷ number of holes","360 ÷ 5 = 72°"],
 "6 holes equally spaced on a bolt circle. Angle between holes?":["Angle = 360° ÷ number of holes","360 ÷ 6 = 60°"],
 "8 holes equally spaced on a bolt circle. Angle between holes?":["Angle = 360° ÷ number of holes","360 ÷ 8 = 45°"],
 "An angled cut makes 34° with the edge. What is the angle on the other side of it, along the same straight edge?":["A straight line = 180°","180 − 34 = 146°"],
-"1.250 in as a fraction?":["1.250 = 1 + .250",".250 = 1 ÷ 4 = 1/4","1 + 1/4 = 1 1/4"],
+"1.250 in as a fraction?":["1.250 = 1 + .250","1 ÷ 4 = .250, so .250 = 1/4","1 + 1/4 = 1 1/4"],
 ".375 in as a fraction?":["Eighths: .375 × 8 = 3","3/8"],
 ".125 in as a fraction?":["Eighths: .125 × 8 = 1","1/8"],
 ".562 in is closest to which fraction?":["Sixteenths: .562 × 16 = 8.99 ≈ 9","9/16 = .5625"]
 };
-const STARTER={id:'starter-print-reading',title:'Print Reading Units 7 to 13',updated:'2026-12-05',ver:2,questions:STARTER_DECKS.flatMap(([topic,src,qs])=>qs.map(q=>({topic,src,q:q[0],a:q[1],hint:q[2],why:q[3],sym:q[4]||'',math:MATH[q[0]]||[]})))};
+const STARTER={id:'starter-print-reading',title:'Print Reading Units 7 to 13',updated:'2026-12-05',ver:4,questions:STARTER_DECKS.flatMap(([topic,src,qs])=>qs.map(q=>({topic,src,q:q[0],a:q[1],hint:q[2],why:q[3],sym:q[4]||'',math:MATH[q[0]]||[]})))};
 
 /* ---------- library and save files ---------- */
 const FORMAT='study-showdown';
@@ -600,7 +602,7 @@ function prompt(material,n,topic,avoid){
   'Write '+n+' questions. Mix definitions, reading values from charts or tables, and short calculations when the material has formulas. Each question has exactly one clearly correct answer and three believable wrong answers of similar length. No "all of the above" or "none of the above". Do not use em dashes, use commas.\n\n'+
   'MATH IS THE MAIN PART OF THE ANSWER. Whenever a question involves any number, formula, conversion, chart lookup or calculation, fill "math" with the worked steps, one short step per item: first the formula or rule, then each number plugged in with its arithmetic shown, ending with the result (and for chart questions, the chart value). Check every calculation. Wrong answers should be the results of common math mistakes. Lean toward calculation questions whenever the material has numbers or formulas. For questions with no math, leave "math" as an empty array.\n'+
   'For each question also write: a hint that points toward the first step without giving the answer, "why", one or two sentences on why the answer is right, and "src", a few words naming where in the material it came from.\n'+
-  'If a question is about one of these drawn symbols, set "sym" to its key and do not describe the symbol in the question text: '+Object.entries(SYMNAMES).map(([k,v])=>k+'='+v).join(', ')+'. Otherwise leave sym empty.\n'+
+  'If a question is about one of these drawn symbols, set "sym" to its key and do not describe the symbol in the question text: '+Object.entries(SYMNAMES).map(([k,v])=>k+'='+v).join(', ')+'. Otherwise leave sym empty. Inside any text you can draw a symbol inline by writing its key in braces, for example {cbore}Ø.875 {depth}.500 for a counterbore callout; never use the unicode characters ⌴ ⌵ ↧ or circled letters.\n'+
   (avoid.length?'\nThe game already has these questions, do not repeat them:\n- '+avoid.slice(-60).join('\n- ')+'\n':'')+
   '\nReply with only a JSON array, each item shaped like: {"topic":"'+topic.replace(/"/g,'')+'","q":"...","correct":"...","wrong":["...","...","..."],"hint":"...","math":["formula","plug in numbers","result"],"why":"...","src":"...","sym":""}\n\nSTUDY MATERIAL:\n'+(material||'(See the attached photos.)');
 }
@@ -660,15 +662,15 @@ function ask(){
   G.opts=shuffle(q.a.map((t,k)=>({t,ok:k===0})));G.done=false;G.help=false;G.t0=performance.now();
   $('pDeck').textContent=CUR.title;$('pNum').textContent=(G.i+1)+' of '+G.qs.length;
   $('pScore').textContent=G.score.toLocaleString()+' pts';$('pStreak').textContent='Streak '+G.streak;$('pStreak').classList.toggle('hot',G.streak>=3);
-  $('qtopic').textContent=q.topic||'';$('qtext').textContent=q.q;
+  $('qtopic').textContent=q.topic||'';$('qtext').innerHTML=rich(q.q);
   $('qsym').hidden=!q.sym;if(q.sym)$('qsym').innerHTML=SY(q.sym,72);
   $('hint').hidden=true;$('fb').hidden=true;$('bHint').disabled=!q.hint;$('bFF').disabled=G.opts.length<4;
-  $('tiles').innerHTML=G.opts.map((o,k)=>{const s=o.t[0]==='@'&&P[o.t.slice(1)];return '<button class="tile t'+k+'" data-k="'+k+'">'+shp(k)+(s?'<span class="os">'+SY(o.t.slice(1),40)+'</span>':'<span>'+esc(o.t)+'</span>')+'</button>'}).join('');
+  $('tiles').innerHTML=G.opts.map((o,k)=>{const s=o.t[0]==='@'&&P[o.t.slice(1)];return '<button class="tile t'+k+'" data-k="'+k+'">'+shp(k)+(s?'<span class="os">'+SY(o.t.slice(1),40)+'</span>':'<span>'+rich(o.t)+'</span>')+'</button>'}).join('');
   const timed=G.mode==='timed';$('clock').hidden=!timed;$('bar').hidden=!timed;
   if(timed){$('bar').style.transform='scaleX(1)';tick=setInterval(()=>{const left=Math.max(0,LIMIT-(performance.now()-G.t0)/1000);$('clock').textContent=Math.ceil(left);$('bar').style.transform='scaleX('+(left/LIMIT)+')';$('bar').style.background=left<8?'var(--bad)':'var(--gold)';if(left<=0)answer(-1)},100)}
 }
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b&&!G.done)answer(+b.dataset.k)});
-$('bHint').onclick=()=>{if(G.done)return;$('hint').textContent='Hint: '+G.qs[G.i].hint;$('hint').hidden=false;$('bHint').disabled=true;G.help=true};
+$('bHint').onclick=()=>{if(G.done)return;$('hint').innerHTML='Hint: '+rich(G.qs[G.i].hint);$('hint').hidden=false;$('bHint').disabled=true;G.help=true};
 $('bFF').onclick=()=>{if(G.done)return;shuffle(G.opts.map((o,k)=>o.ok?-1:k).filter(k=>k>=0)).slice(0,2).forEach(k=>$('tiles').children[k].classList.add('gone'));$('bFF').disabled=true;G.help=true};
 function answer(k){
   if(G.done)return;G.done=true;clearInterval(tick);
@@ -677,12 +679,12 @@ function answer(k){
   else{G.streak=0;G.missed.push({...q,picked:k>=0?G.opts[k].t:''})}
   [...$('tiles').children].forEach((t,j)=>{const o=G.opts[j];t.disabled=true;if(o.ok){t.classList.add('right');t.insertAdjacentHTML('beforeend','<span class="mark">✓</span>')}else t.classList.add('dim');if(j===k&&!o.ok){t.classList.add('picked','wrong');t.classList.remove('dim')}});
   const c=q.a[0],cTxt=c[0]==='@'?nameFor(c):c,fb=$('fb');fb.className='fb '+(ok?'ok':'no');
-  fb.innerHTML='<h2>'+(ok?'Correct +'+pts.toLocaleString():(k<0?'Time is up':'Not this time'))+'</h2>'+(ok?'':'<p class="ans">Answer: '+esc(cTxt)+'</p>'+(k>=0?cmp(G.opts[k].t,c):''))+work(q)+(q.why?'<p class="why">'+esc(q.why)+'</p>':'')+(q.src?'<p class="src">From: '+esc(q.src)+'</p>':'')+'<button class="btn" id="nx">'+(G.i+1<G.qs.length?'Next question':'See results')+'</button>';
+  fb.innerHTML='<h2>'+(ok?'Correct +'+pts.toLocaleString():(k<0?'Time is up':'Not this time'))+'</h2>'+(ok?'':'<p class="ans">Answer: '+rich(cTxt)+'</p>'+(k>=0?cmp(G.opts[k].t,c):''))+work(q)+(q.why?'<p class="why">'+rich(q.why)+'</p>':'')+(q.src?'<p class="src">From: '+esc(q.src)+'</p>':'')+'<button class="btn" id="nx">'+(G.i+1<G.qs.length?'Next question':'See results')+'</button>';
   fb.hidden=false;$('pScore').textContent=G.score.toLocaleString()+' pts';$('pStreak').textContent='Streak '+G.streak;
   $('nx').onclick=next;$('nx').focus({preventScroll:true});
   if(innerWidth<760)fb.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-const work=q=>q.math&&q.math.length?'<div class="work"><b>Work it out</b><ol>'+q.math.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ol></div>':'';
+const work=q=>q.math&&q.math.length?'<div class="work"><b>Work it out</b><ol>'+q.math.map(m=>'<li>'+rich(m)+'</li>').join('')+'</ol></div>':'';
 function next(){G.i++;if(G.i<G.qs.length){ask();window.scrollTo(0,0)}else finish()}
 function finish(){
   clearInterval(tick);const n=G.qs.length,pct=Math.round(G.right/n*100);
@@ -691,7 +693,7 @@ function finish(){
   $('endSub').textContent=CUR.title+(G.replay?', missed questions':'')+', '+(G.mode==='timed'?'timed':'study')+' mode.';
   $('podium').innerHTML=[[G.score.toLocaleString(),'points'],[G.right+'/'+n,'correct'],[pct+'%','accuracy'],[G.top,'best streak']].map(s=>'<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join('');
   $('missHead').hidden=$('redo').hidden=!G.missed.length;
-  $('missList').innerHTML=G.missed.map(q=>{const c=q.a[0];return '<div class="miss"><p><strong>'+esc(q.q)+'</strong></p>'+(q.sym?'<p>'+SY(q.sym,40)+'</p>':'')+'<p class="a">'+(c[0]==='@'&&P[c.slice(1)]?SY(c.slice(1),36):esc(c))+'</p>'+cmp(q.picked,c)+work(q)+(q.why?'<p class="w">'+esc(q.why)+'</p>':'')+'</div>'}).join('');
+  $('missList').innerHTML=G.missed.map(q=>{const c=q.a[0];return '<div class="miss"><p><strong>'+rich(q.q)+'</strong></p>'+(q.sym?'<p>'+SY(q.sym,40)+'</p>':'')+'<p class="a">'+(c[0]==='@'&&P[c.slice(1)]?SY(c.slice(1),36):rich(c))+'</p>'+cmp(q.picked,c)+work(q)+(q.why?'<p class="w">'+rich(q.why)+'</p>':'')+'</div>'}).join('');
   show('end');
 }
 $('again').onclick=()=>start(G.replay?G.qs:G.pool,G.replay);
