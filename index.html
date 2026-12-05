@@ -121,6 +121,13 @@ textarea{resize:vertical}
 .work li{padding:2px 0}
 .work li:last-child{color:var(--green);font-weight:700}
 .miss .work{margin:.5em 0}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:.6em 0 .8em}
+.cmp div{background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;border:3px solid var(--bad)}
+.cmp div.c{border-color:var(--ok)}
+.cmp svg{flex:none}
+.cmp span{font-weight:600;line-height:1.25}
+.cmp small{display:block;font-size:12px;color:var(--sub);font-weight:700}
+@media(max-width:420px){.cmp{grid-template-columns:minmax(0,1fr)}}
 .fb .src{margin:.6em 0 0;color:var(--mute);font-size:13px}
 .fb .btn{margin-top:14px}
 .podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:18px 0}
@@ -239,11 +246,16 @@ depth:'<path d="M20 6V33M10 6H30M13 25L20 33L27 25"/>',diam:'<circle cx="20" cy=
 datum:'<path d="M3 30H14M5 30L10 21L15 30Z" fill="currentColor"/><path d="M10 21V14H20"/><rect x="20" y="6" width="16" height="16"/><text x="28" y="18.5" font-size="12" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">A</text>',
 allar:'<path d="M4 34L15 23M4 34L6 26M4 34L12 32"/><circle cx="20" cy="18" r="7"/><path d="M15 23H36"/>',
 basic:'<rect x="5" y="10" width="30" height="20"/><text x="20" y="25" font-size="13" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">50</text>',
+allov:'<path d="M4 34L13 25M4 34L6 26M4 34L12 32"/><circle cx="20" cy="18" r="8"/><circle cx="20" cy="18" r="4.5"/><path d="M13 25H36"/>',
 orig:'<circle cx="8" cy="20" r="4.5"/><path d="M12.5 20H34M34 20L26 15.5M34 20L26 24.5"/>',
 book:'<path d="M6 9H18V33H6ZM22 9H34V33H22Z"/>'
 };
 for(const L of 'MLPFTUI')P['m'+L]='<circle cx="20" cy="20" r="14"/><text x="20" y="25.5" font-size="16" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">'+L+'</text>';
 const SYMNAMES={straight:'straightness',flat:'flatness',circ:'circularity',cyl:'cylindricity',pline:'profile of a line',psurf:'profile of a surface',ang:'angularity',perp:'perpendicularity',para:'parallelism',pos:'position',conc:'concentricity',sym:'symmetry',crun:'circular runout',trun:'total runout',dyn:'dynamic profile',trans:'translation',cbore:'counterbore or spotface',csk:'countersink',depth:'depth',diam:'diameter',datum:'datum feature',allar:'all around',basic:'basic dimension',orig:'dimension origin',mM:'MMC',mL:'LMC',mP:'projected tolerance zone',mF:'free state',mT:'tangent plane',mU:'unequally disposed profile',mI:'independency'};
+const NAME2SYM={straightness:'straight',flatness:'flat',circularity:'circ',cylindricity:'cyl','profile of a line':'pline','profile of a surface':'psurf',angularity:'ang',perpendicularity:'perp',parallelism:'para',position:'pos',concentricity:'conc',symmetry:'sym','circular runout':'crun','total runout':'trun','dynamic profile':'dyn',translation:'trans','datum feature':'datum','all around':'allar','all over':'allov','basic dimension':'basic','dimension origin':'orig',countersink:'csk',counterbore:'cbore',depth:'depth','depth (deep)':'depth',diameter:'diam','maximum material condition':'mM','least material condition':'mL','projected tolerance zone':'mP','free state':'mF','tangent plane':'mT','unequally disposed profile':'mU',independency:'mI'};
+const symFor=t=>{t=String(t||'');if(t[0]==='@')return P[t.slice(1)]?t.slice(1):'';const k=t.toLowerCase().replace(/\s*\([^)]*\)\s*$/,'').trim();return NAME2SYM[k]||NAME2SYM[t.toLowerCase().trim()]||''};
+const nameFor=t=>t[0]==='@'?(SYMNAMES[t.slice(1)]||'').replace(/^./,c=>c.toUpperCase()):t;
+const cmp=(picked,correct)=>{const a=symFor(picked),b=symFor(correct);if(!a||!b||a===b)return '';return '<div class="cmp"><div><svg width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+P[a]+'</svg><span><small>You picked</small>'+esc(nameFor(picked))+'</span></div><div class="c"><svg width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+P[b]+'</svg><span><small>Correct</small>'+esc(nameFor(correct))+'</span></div></div>'};
 const SY=(k,s=64)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[k]||'')+'</svg>';
 const SHAPES=['<path d="M15 3L28 27H2Z"/>','<path d="M15 2L28 15L15 28L2 15Z"/>','<circle cx="15" cy="15" r="12"/>','<rect x="3" y="3" width="24" height="24"/>'];
 const shp=i=>'<svg class="sh" viewBox="0 0 30 30" fill="currentColor">'+SHAPES[i]+'</svg>';
@@ -662,10 +674,10 @@ function answer(k){
   if(G.done)return;G.done=true;clearInterval(tick);
   const q=G.qs[G.i],secs=(performance.now()-G.t0)/1000,ok=k>=0&&G.opts[k].ok;let pts=0;
   if(ok){G.streak++;G.right++;G.top=Math.max(G.top,G.streak);pts=G.mode==='timed'?Math.round(1000*(1-Math.min(secs,LIMIT)/LIMIT/2)):1000;if(G.help)pts=Math.round(pts/2);if(G.streak>=2)pts+=Math.min(G.streak-1,5)*100;G.score+=pts}
-  else{G.streak=0;G.missed.push(q)}
+  else{G.streak=0;G.missed.push({...q,picked:k>=0?G.opts[k].t:''})}
   [...$('tiles').children].forEach((t,j)=>{const o=G.opts[j];t.disabled=true;if(o.ok){t.classList.add('right');t.insertAdjacentHTML('beforeend','<span class="mark">✓</span>')}else t.classList.add('dim');if(j===k&&!o.ok){t.classList.add('picked','wrong');t.classList.remove('dim')}});
-  const c=q.a[0],cTxt=c[0]==='@'?'the symbol marked ✓':c,fb=$('fb');fb.className='fb '+(ok?'ok':'no');
-  fb.innerHTML='<h2>'+(ok?'Correct +'+pts.toLocaleString():(k<0?'Time is up':'Not this time'))+'</h2>'+(ok?'':'<p class="ans">Answer: '+esc(cTxt)+'</p>')+work(q)+(q.why?'<p class="why">'+esc(q.why)+'</p>':'')+(q.src?'<p class="src">From: '+esc(q.src)+'</p>':'')+'<button class="btn" id="nx">'+(G.i+1<G.qs.length?'Next question':'See results')+'</button>';
+  const c=q.a[0],cTxt=c[0]==='@'?nameFor(c):c,fb=$('fb');fb.className='fb '+(ok?'ok':'no');
+  fb.innerHTML='<h2>'+(ok?'Correct +'+pts.toLocaleString():(k<0?'Time is up':'Not this time'))+'</h2>'+(ok?'':'<p class="ans">Answer: '+esc(cTxt)+'</p>'+(k>=0?cmp(G.opts[k].t,c):''))+work(q)+(q.why?'<p class="why">'+esc(q.why)+'</p>':'')+(q.src?'<p class="src">From: '+esc(q.src)+'</p>':'')+'<button class="btn" id="nx">'+(G.i+1<G.qs.length?'Next question':'See results')+'</button>';
   fb.hidden=false;$('pScore').textContent=G.score.toLocaleString()+' pts';$('pStreak').textContent='Streak '+G.streak;
   $('nx').onclick=next;$('nx').focus({preventScroll:true});
   if(innerWidth<760)fb.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -679,7 +691,7 @@ function finish(){
   $('endSub').textContent=CUR.title+(G.replay?', missed questions':'')+', '+(G.mode==='timed'?'timed':'study')+' mode.';
   $('podium').innerHTML=[[G.score.toLocaleString(),'points'],[G.right+'/'+n,'correct'],[pct+'%','accuracy'],[G.top,'best streak']].map(s=>'<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join('');
   $('missHead').hidden=$('redo').hidden=!G.missed.length;
-  $('missList').innerHTML=G.missed.map(q=>{const c=q.a[0];return '<div class="miss"><p><strong>'+esc(q.q)+'</strong></p>'+(q.sym?'<p>'+SY(q.sym,40)+'</p>':'')+'<p class="a">'+(c[0]==='@'&&P[c.slice(1)]?SY(c.slice(1),36):esc(c))+'</p>'+work(q)+(q.why?'<p class="w">'+esc(q.why)+'</p>':'')+'</div>'}).join('');
+  $('missList').innerHTML=G.missed.map(q=>{const c=q.a[0];return '<div class="miss"><p><strong>'+esc(q.q)+'</strong></p>'+(q.sym?'<p>'+SY(q.sym,40)+'</p>':'')+'<p class="a">'+(c[0]==='@'&&P[c.slice(1)]?SY(c.slice(1),36):esc(c))+'</p>'+cmp(q.picked,c)+work(q)+(q.why?'<p class="w">'+esc(q.why)+'</p>':'')+'</div>'}).join('');
   show('end');
 }
 $('again').onclick=()=>start(G.replay?G.qs:G.pool,G.replay);
