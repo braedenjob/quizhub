@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Study Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study app with a game show round inside
+   IDEA a blueprint sheet turned into a quiz stage, paper cards on blue
+   PICTURE the live question card with a drawn symbol and four big answer tiles
+   COLOUR blueprint blue ground, paper white cards, red gold green violet tiles
+   TYPE Barlow Condensed 800 display + Barlow text
+   LAYOUT library grid of game cards; game page with options; builder as one column; play card over 2x2 tiles */
+:root{color-scheme:dark;--bg:#0c2f63;--bg2:#0a2752;--line:#2d5596;--paper:#f6f8fb;--ink:#0e1a2b;--sub:#4d5f7a;--mute:#a9c1e4;--red:#d63a2a;--gold:#f2b705;--green:#169a58;--violet:#7a3fc4;--ok:#1fbf6a;--bad:#ff5a4a;--blue:#2457a6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:#fff;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,54px);font-weight:800}
+h2{font-size:30px;font-weight:800}
+.sub{color:var(--mute);margin:.4em 0 0;max-width:62ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+button{font:inherit;cursor:pointer}
+.btn{background:#fff;color:var(--ink);border:0;border-radius:12px;padding:11px 18px;font:800 19px "Barlow Condensed",sans-serif;box-shadow:0 4px 0 #071c3d;min-height:46px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #071c3d}
+.btn.gold{background:var(--gold)}
+.btn.line{background:none;color:#fff;border:2px solid #fff;box-shadow:none}
+.btn.small{font-size:16px;padding:8px 14px;min-height:40px}
+.btn:disabled{opacity:.45;cursor:default}
+.link{background:none;border:0;color:var(--mute);font-weight:600;padding:6px 0;text-decoration:underline}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{background:none;border:0;color:var(--mute);font:600 15px Barlow;padding:9px 14px;border-radius:9px;min-height:40px}
+.seg button.on{background:#fff;color:var(--ink)}
+.lbl{color:var(--mute);font-size:14px;display:block;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;margin-top:22px}
+.gcard{background:var(--paper);color:var(--ink);border:0;border-radius:16px;padding:16px;text-align:left;display:grid;grid-template-columns:52px minmax(0,1fr);gap:3px 14px;align-items:center;box-shadow:0 4px 0 #071c3d;transition:transform .12s}
+.gcard:hover{transform:translateY(-2px)}
+.gcard .ic{grid-row:span 3;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.gcard b{font:800 22px/1.05 "Barlow Condensed",sans-serif}
+.gcard small{color:var(--sub);font-size:13px}
+.gcard .best{font-size:13px;color:var(--blue);font-weight:600}
+.gcard.add{background:var(--bg2);color:#fff;border:2px dashed var(--line);box-shadow:none}
+.gcard.add small{color:var(--mute)}
+.panel{background:var(--paper);color:var(--ink);border-radius:18px;padding:clamp(16px,3vw,26px);box-shadow:0 6px 0 #071c3d}
+.panel .lbl{color:var(--sub)}
+.panel .seg{background:#e6edf7;border-color:#c9d6ea}
+.panel .seg button{color:var(--sub)}
+.panel .seg button.on{background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;min-height:36px}
+.chip.on{background:var(--ink);color:#fff}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+.panel .note{color:var(--sub)}
+.msg{margin-top:12px;border-radius:10px;padding:10px 12px;font-size:15px;background:#fff7d6;color:var(--ink);border-left:4px solid var(--gold)}
+.msg.err{background:#ffe4e1;border-left-color:var(--bad)}
+input[type=text],textarea,select{width:100%;font:16px/1.45 Barlow,sans-serif;border:2px solid #c9d6ea;border-radius:10px;padding:10px 12px;color:var(--ink);background:#fff}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--blue)}
+textarea{resize:vertical}
+.field{margin-top:14px}
+.drop{margin-top:14px;border:2px dashed #9fb3d3;border-radius:14px;padding:18px;text-align:center;color:var(--sub);background:#eef3fa}
+.drop.over{border-color:var(--blue);background:#dfe9f8}
+.drop b{color:var(--ink)}
+.flist{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #c9d6ea;border-radius:8px;padding:4px 6px 4px 10px;font-size:14px}
+.fchip button{border:0;background:none;color:var(--bad);font-weight:700;font-size:16px;padding:0 4px}
+.qedit{background:#fff;border:1px solid #c9d6ea;border-radius:12px;margin-top:10px}
+.qedit summary{list-style:none;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.qedit summary::-webkit-details-marker{display:none}
+.qedit summary .n{flex:none;font:800 18px "Barlow Condensed";color:var(--blue);width:2em}
+.qedit summary .t{flex:1}
+.qedit summary small{display:block;color:var(--green);font-weight:600}
+.qedit .body{padding:0 14px 14px;display:grid;gap:8px}
+.qedit .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.qedit .ok{border-color:var(--green)}
+.del{background:none;border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:6px 10px;font-weight:600;justify-self:start}
+.sticky{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);margin-top:16px}
+/* play */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pill{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.pill.hot{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.quit{background:none;border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:7px 12px;font:600 14px Barlow}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:22px clamp(16px,3vw,30px) 20px;position:relative;overflow:hidden;box-shadow:0 6px 0 #071c3d}
+.timer{position:absolute;left:0;top:0;height:7px;background:var(--gold);width:100%;transform-origin:left}
+.qhead{display:flex;gap:18px;align-items:center}
+.qsym{flex:none;width:96px;height:96px;border:2px solid var(--ink);border-radius:10px;display:grid;place-items:center;background:#fff}
+.qtext{font:700 clamp(22px,3.2vw,30px)/1.2 "Barlow Condensed",sans-serif;margin:0}
+.qtopic{font-size:13px;color:var(--sub);font-weight:600;margin:0 0 6px}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap}
+.clock{font:800 28px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;width:2.4em;height:2.4em;border-radius:50%;background:var(--bg);color:#fff;display:grid;place-items:center}
+.help{display:flex;gap:8px;flex-wrap:wrap}
+.help button{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:7px 12px;font:700 14px Barlow;color:var(--ink);min-height:40px}
+.help button:disabled{opacity:.35;cursor:default}
+.hint{margin-top:12px;background:#fff7d6;border-left:4px solid var(--gold);padding:10px 12px;border-radius:6px;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.tile{border:0;border-radius:14px;padding:16px 14px;min-height:84px;display:flex;align-items:center;gap:12px;color:#fff;font:600 18px/1.25 Barlow;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .1s,opacity .2s}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.tile .sh{flex:none;width:30px;height:30px}
+.tile .os{flex:none;width:52px;height:52px;background:#fff;border-radius:8px;display:grid;place-items:center;color:var(--ink)}
+.t0{background:var(--red)}.t1{background:var(--gold);color:var(--ink)}.t2{background:var(--green)}.t3{background:var(--violet)}
+.tile.gone{visibility:hidden}
+.tile.dim{opacity:.28}
+.tile.right{outline:4px solid #fff;outline-offset:3px}
+.tile.picked.wrong{outline:4px solid var(--bad);outline-offset:3px}
+.tile .mark{margin-left:auto;font-size:24px}
+.fb{margin-top:16px;border-radius:16px;padding:18px clamp(16px,3vw,26px);background:var(--bg2);border:2px solid var(--line)}
+.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--bad)}
+.fb h2{font-size:32px}
+.fb.ok h2{color:var(--ok)}.fb.no h2{color:var(--bad)}
+.fb .ans{margin:.35em 0 .6em;font-weight:600}
+.fb .why{margin:0;color:#dfe9f7}
+.fb .src{margin:.6em 0 0;color:var(--mute);font-size:13px}
+.fb .btn{margin-top:14px}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:18px 0}
+.stat{background:var(--paper);color:var(--ink);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font:800 clamp(30px,5vw,44px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--sub)}
+.miss{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px}
+.miss p{margin:.2em 0}
+.miss .a{color:var(--ok);font-weight:600}
+.miss .w{color:#dfe9f7;font-size:15px}
+.jsonbox{margin-top:12px}
+.jsonbox textarea{font:13px/1.4 ui-monospace,Menlo,monospace;height:160px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tile{min-height:72px;font-size:16px;padding:12px 10px;gap:8px}.tile .sh{width:22px;height:22px}.qsym{width:72px;height:72px}.qsym svg{width:54px;height:54px}.tiles{gap:10px}.tile .os{width:44px;height:44px}.qedit .two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){.tiles{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.timer,.gcard,.tile{transition:none}}
+</style>
+</head>
+<body>
+
+<main class="band"><div class="wrap">
+
+<section id="v-lib">
+  <div class="between">
+    <div><h1>Study Showdown</h1><p class="sub">Build a quiz game from your notes, photos or files, play it game show style, then save it as a file you can load again for any class.</p></div>
+    <div class="row"><button class="btn gold" id="newBtn">New game</button><button class="btn line" id="loadBtn">Load save file</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div>
+  </div>
+  <div class="msg" id="libMsg" hidden></div>
+  <div class="grid" id="games"></div>
+  <p class="note">Games here stay in this browser for convenience. The save file is the real copy, keep it with your class files and load it on any device.</p>
+</section>
+
+<section id="v-game" hidden>
+  <button class="link" data-go="lib">‹ All games</button>
+  <div class="cols">
+    <div class="panel">
+      <h2 id="gTitle"></h2>
+      <p class="note" id="gMeta"></p>
+      <div class="field"><span class="lbl">Topics in this round</span><div class="chips" id="gTopics"></div></div>
+      <div class="field row" style="gap:16px">
+        <div><span class="lbl">Mode</span><div class="seg" id="modeSeg"><button data-v="timed" class="on">Timed</button><button data-v="study">Study</button></div></div>
+        <div><span class="lbl">Questions</span><div class="seg" id="lenSeg"><button data-v="10" class="on">10</button><button data-v="20">20</button><button data-v="0">All</button></div></div>
+      </div>
+      <div class="field"><button class="btn gold" id="playBtn">Play</button></div>
+    </div>
+    <div>
+      <div class="row"><button class="btn small" id="editBtn">Edit or add questions</button><button class="btn small" id="saveBtn">Save file</button><button class="btn small line" id="delBtn">Remove</button></div>
+      <div class="msg" id="gameMsg" hidden></div>
+      <div class="jsonbox" id="gameJson" hidden><p class="note">Download did not go through here. Copy all of this into a text file named <b>game.json</b> and it loads the same way.</p><textarea readonly></textarea></div>
+      <p class="note">Timed: 30 seconds, faster answers score more, streaks add a bonus. Study: no clock. Hint and 50/50 are there when you need help, they cut that question's points in half. Every answer shows the reason. Keys 1 to 4 answer, Enter goes next.</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-edit" hidden>
+  <button class="link" id="editBack">‹ Back</button>
+  <h1 style="margin-top:6px">Game builder</h1>
+  <div class="cols">
+    <div class="panel">
+      <div><span class="lbl">Game name</span><input type="text" id="eTitle" placeholder="Print Reading Final Review"></div>
+      <div class="field"><span class="lbl">Topic for these questions</span><input type="text" id="eTopic" placeholder="Unit 11 Hole Features"></div>
+      <div class="field"><span class="lbl">Paste notes, study guide text or terms</span><textarea id="eText" rows="7" placeholder="Paste anything here, definitions, a study guide, a list of formulas..."></textarea></div>
+      <div class="drop" id="drop"><b>Add files</b><br>Photos of notes or pages, PDF, TXT<br><button class="btn small" id="pickBtn" style="margin-top:10px">Choose files</button><input type="file" id="eFiles" multiple accept="image/*,.pdf,.txt,.md,.csv" hidden></div>
+      <div class="flist" id="flist"></div>
+      <div class="field row"><span class="lbl" style="margin:0">Make</span><div class="seg" id="countSeg"><button data-v="10" class="on">10</button><button data-v="15">15</button><button data-v="20">20</button><button data-v="30">30</button></div><span class="lbl" style="margin:0">questions</span></div>
+      <div class="field row"><button class="btn gold" id="genBtn">Make questions</button><button class="btn small line" id="stopBtn" hidden style="color:var(--ink);border-color:var(--ink)">Stop</button></div>
+      <div class="msg" id="genMsg" hidden></div>
+    </div>
+    <div>
+      <div class="between"><h2 id="eCount">0 questions</h2><button class="btn small" id="addQ">Add one by hand</button></div>
+      <p class="note">Tap a question to fix it. The first answer box is always the correct one, the game shuffles them when you play.</p>
+      <div id="qlist"></div>
+    </div>
+  </div>
+  <div class="sticky row"><button class="btn gold" id="doneBtn">Save game</button><button class="btn line" id="doneSave">Save game + file</button></div>
+</section>
+
+<section id="v-play" hidden>
+  <div class="top">
+    <div class="row"><span class="pill" id="pDeck"></span><span class="pill" id="pNum"></span></div>
+    <div class="row"><span class="pill" id="pStreak"></span><span class="pill" id="pScore"></span><button class="quit" id="quit">Quit</button></div>
+  </div>
+  <div class="card">
+    <div class="timer" id="bar"></div>
+    <p class="qtopic" id="qtopic"></p>
+    <div class="qhead"><div class="qsym" id="qsym" hidden></div><p class="qtext" id="qtext"></p></div>
+    <div class="qmeta"><div class="help"><button id="bHint">Hint</button><button id="bFF">50/50</button></div><div class="clock" id="clock">30</div></div>
+    <div class="hint" id="hint" hidden></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="fb" id="fb" hidden></div>
+</section>
+
+<section id="v-end" hidden>
+  <h1 id="endTitle">Round done</h1>
+  <p class="sub" id="endSub"></p>
+  <div class="podium" id="podium"></div>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="btn line" id="redo" hidden>Replay missed</button><button class="btn line" data-go="game">Game menu</button></div>
+  <h2 id="missHead" style="margin:28px 0 4px" hidden>Review what you missed</h2>
+  <div id="missList"></div>
+</section>
+</div></main>
+
+<script>
+{
+/* ---------- drawn symbols ---------- */
+const P={
+straight:'<line x1="6" y1="20" x2="34" y2="20"/>',flat:'<path d="M6 28H28L34 12H12Z"/>',circ:'<circle cx="20" cy="20" r="12"/>',
+cyl:'<circle cx="20" cy="20" r="10"/><path d="M5 33L19 7M21 33L35 7"/>',pline:'<path d="M5 28A15 15 0 0 1 35 28"/>',psurf:'<path d="M5 28A15 15 0 0 1 35 28Z"/>',
+ang:'<path d="M33 9L7 30H35"/>',perp:'<path d="M20 7V30M6 30H34"/>',para:'<path d="M9 32L21 8M19 32L31 8"/>',
+pos:'<circle cx="20" cy="20" r="9"/><path d="M20 4V36M4 20H36"/>',conc:'<circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="6.5"/>',
+sym:'<path d="M12 12H28M5 20H35M12 28H28"/>',crun:'<path d="M9 32L30 11M30 11L21 13M30 11L28 20"/>',
+trun:'<path d="M4 32H22M4 32L17 12M17 12L9 15M17 12L17 20M22 32L35 12M35 12L27 15M35 12L35 20"/>',
+dyn:'<path d="M20 8L33 31H7Z"/>',trans:'<path d="M10 8L33 20L10 32Z"/>',cbore:'<path d="M9 10V30H31V10"/>',csk:'<path d="M7 11L20 31L33 11"/>',
+depth:'<path d="M20 6V33M10 6H30M13 25L20 33L27 25"/>',diam:'<circle cx="20" cy="20" r="11"/><path d="M8 34L32 6"/>',
+datum:'<path d="M3 30H14M5 30L10 21L15 30Z" fill="currentColor"/><path d="M10 21V14H20"/><rect x="20" y="6" width="16" height="16"/><text x="28" y="18.5" font-size="12" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">A</text>',
+allar:'<path d="M4 34L15 23M4 34L6 26M4 34L12 32"/><circle cx="20" cy="18" r="7"/><path d="M15 23H36"/>',
+basic:'<rect x="5" y="10" width="30" height="20"/><text x="20" y="25" font-size="13" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">50</text>',
+orig:'<circle cx="8" cy="20" r="4.5"/><path d="M12.5 20H34M34 20L26 15.5M34 20L26 24.5"/>',
+book:'<path d="M6 9H18V33H6ZM22 9H34V33H22Z"/>'
+};
+for(const L of 'MLPFTUI')P['m'+L]='<circle cx="20" cy="20" r="14"/><text x="20" y="25.5" font-size="16" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">'+L+'</text>';
+const SYMNAMES={straight:'straightness',flat:'flatness',circ:'circularity',cyl:'cylindricity',pline:'profile of a line',psurf:'profile of a surface',ang:'angularity',perp:'perpendicularity',para:'parallelism',pos:'position',conc:'concentricity',sym:'symmetry',crun:'circular runout',trun:'total runout',dyn:'dynamic profile',trans:'translation',cbore:'counterbore or spotface',csk:'countersink',depth:'depth',diam:'diameter',datum:'datum feature',allar:'all around',basic:'basic dimension',orig:'dimension origin',mM:'MMC',mL:'LMC',mP:'projected tolerance zone',mF:'free state',mT:'tangent plane',mU:'unequally disposed profile',mI:'independency'};
+const SY=(k,s=64)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[k]||'')+'</svg>';
+const SHAPES=['<path d="M15 3L28 27H2Z"/>','<path d="M15 2L28 15L15 28L2 15Z"/>','<circle cx="15" cy="15" r="12"/>','<rect x="3" y="3" width="24" height="24"/>'];
+const shp=i=>'<svg class="sh" viewBox="0 0 30 30" fill="currentColor">'+SHAPES[i]+'</svg>';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=['var(--red)','var(--green)','var(--violet)','#2a8bd6','var(--gold)','#e0702a'];
+
+/* ---------- starter game: [question, [correct, wrong, wrong, wrong], hint, why, symbol?] ---------- */
+const STARTER_DECKS=[
+['Screw Threads','Section 8 notes',[
+["In the thread note 1/4-20 UNC, what does the 20 tell you?",["Threads per inch (TPI)","Pitch in thousandths","Length of the screw","Class of fit"],"Count something in one inch.","The number after the dash is threads per inch. A 1/4-20 has 20 threads in every inch of length."],
+["What is the pitch of a 1/4-20 thread?",[".050 in",".020 in",".200 in",".250 in"],"Pitch = 1 ÷ TPI","Pitch is 1 divided by TPI. 1 ÷ 20 = .050 in from one thread to the next."],
+["What is the pitch of a 1/4-28 UNF thread?",[".0357 in",".0280 in",".0500 in",".2800 in"],"1 ÷ 28","1 ÷ 28 = .0357 in. More threads per inch means a smaller pitch."],
+["What does UNC stand for?",["Unified National Coarse","Universal National Coarse","Unified Numbered Clearance","United National Class"],"Coarse, fine, extra fine.","UNC = Unified National Coarse. UNF is Fine and UNEF is Extra Fine."],
+["What does UNEF stand for?",["Unified National Extra Fine","Unified National External Fit","Universal National Extra Fine","Unified Number Extra Fine"],"It is finer than UNF.","UNEF = Unified National Extra Fine, the series with the most threads per inch for a given size."],
+["1/4-20 and 1/4-28 are the same diameter. Which is the fine thread?",["1/4-28 (UNF)","1/4-20 (UNC)","Both are fine","Neither, they are pipe threads"],"Fine means more threads per inch.","Same diameter, more threads per inch is the fine series. 1/4-20 is UNC and 1/4-28 is UNF."],
+["In .750-10 UNC-2A, what does the A mean?",["External thread, like a bolt","Internal thread, like a nut","Left hand thread","Coarse series"],"A or B is always the last letter.","A = external (bolts, screws). B = internal (nuts, tapped holes)."],
+["Which thread class is for general purpose nuts, bolts and screws?",["2A and 2B","1A and 1B","3A and 3B","4A and 4B"],"The everyday middle class.","Class 2 is the normal fit. Class 1 is loose for easy assembly, Class 3 is close tolerance."],
+["Which thread class has the closest, tightest tolerances?",["3A and 3B","1A and 1B","2A and 2B","5A and 5B"],"Higher class number, tighter fit.","Class 3A and 3B are for close, tight tolerances."],
+["Which class is used when binding must be kept to a minimum (loose fit)?",["1A and 1B","2A and 2B","3A and 3B","Any class with LH"],"Lowest class number.","Class 1A and 1B give a loose fit so parts go together easily, even if dirty or dinged."],
+["Pitch is the distance from...",["A point on one thread to the same point on the next thread","The crest to the root of one thread","One end of the screw to the other","The major diameter to the minor diameter"],"Crest to crest works.","Pitch is measured from a point on one thread to the same point on the next one, for example crest to crest."],
+["Lead is...",["How far the thread advances in one full turn","The distance between two crests","The depth of the thread","The angle between two flanks"],"Think one complete rotation.","Lead is how far the threaded part moves along its axis in one full turn. On a single thread, lead equals pitch."],
+["A double thread has a pitch of .050 in. What is its lead?",[".100 in",".050 in",".025 in",".150 in"],"Lead = number of starts × pitch","A double thread has 2 starts, so lead = 2 × .050 = .100 in."],
+["Thread note .625-18 UNF-2A LH TRIPLE. What is the lead?",[".167 in",".056 in",".111 in",".018 in"],"Find the pitch first, then multiply by the starts.","Pitch = 1 ÷ 18 = .0556 in. Triple means 3 starts, so lead = 3 × .0556 = .167 in."],
+["In .625-18 UNF-2A LH, what does LH mean?",["Left hand thread","Low hardness","Lead half","Long head"],"Which way does it turn to tighten?","LH = left hand, it tightens counterclockwise. With no LH, a thread is right hand."],
+["What is the major diameter in .625-18 UNF-2A?",[".625 in",".018 in",".556 in",".180 in"],"First number in the note.","The first number is the major diameter. .625 = 5/8 in."],
+["The major diameter of a thread is measured...",["Crest to crest","Root to root","Flank to flank","Crest to root"],"Major is the biggest.","Major diameter is the largest, measured over the crests. Minor diameter is root to root."],
+["The minor diameter is measured...",["Root to root","Crest to crest","Pitch to pitch","Flank to flank"],"Minor is the smallest.","Minor diameter is the smallest diameter, measured at the roots."],
+["The flank of a thread is...",["The surface that joins the crest and the root","The top of the thread","The bottom of the thread groove","The end of the screw"],"It is the side of the thread.","The flank is the sloped side surface that connects the crest to the root."],
+["The thread angle is formed between...",["Two adjacent flanks","One flank and the axis","The crest and the root","Two crests"],"Two sides of one V.","Thread angle is between two neighboring flanks. Flank angle is one flank to a line perpendicular to the axis."],
+["What is the thread angle of a Unified (UNC or UNF) thread?",["60°","45°","29°","82°"],"Unified threads are a V.","Unified inch threads use a 60° V form. 29° is an Acme thread and 82° is a countersink."],
+["Which is NOT one of the three ways threads are drawn on a print?",["Exploded","Detailed","Simplified","Schematic"],"Three styles: realistic, dashed, and lines.","Threads are shown detailed, simplified or schematic. Exploded is a kind of assembly view, not a thread style."],
+["What order is a Unified thread note written in?",["Major dia, TPI, series, class, A or B","TPI, major dia, class, series, A or B","Series, major dia, TPI, A or B, class","Class, series, TPI, major dia"],"Look at .750-10 UNC-2A.",".750 (major dia) - 10 (TPI) UNC (series) - 2 (class) A (external)."],
+["Besides holding parts together, what is the other main job of screw threads?",["Transmit motion, turning rotation into straight-line motion","Conduct electricity","Seal against pressure only","Mark the part number"],"Think lead screw on a lathe or vise.","Screws hold work and transmit motion. A lead screw turns rotation into linear motion."]
+]],
+['Tap Drills','Starrett tap drill chart',[
+["Tap drill for 1/4-20 UNC?",["#7 (.2010)","#3 (.2130)","F (.2570)","1/4 (.2500)"],"Check: .250 − .050","On the Starrett chart 1/4-20 lines up with #7, .2010. Quick check: .250 − .050 pitch = .200."],
+["Tap drill for 1/4-28 UNF?",["#3 (.2130)","#7 (.2010)","7/32 (.2188)","#1 (.2280)"],"Fine thread, slightly bigger drill.","1/4-28 uses #3, .2130. A fine thread is shallower, so its tap drill is bigger than the 1/4-20's #7."],
+["Tap drill for 5/16-18 UNC?",["F (.2570)","I (.2720)","#7 (.2010)","5/16 (.3125)"],"A letter drill.","Chart: 5/16-18 uses F, .2570. Check: .3125 − .0556 = .257."],
+["Tap drill for 5/16-24 UNF?",["I (.2720)","F (.2570)","Q (.3320)","H (.2660)"],"Fine, so bigger than F.","Chart: 5/16-24 uses I, .2720."],
+["Tap drill for 3/8-16 UNC?",["5/16 (.3125)","Q (.3320)","U (.3680)","3/8 (.3750)"],"A fraction drill.","Chart: 3/8-16 uses 5/16, .3125. Check: .375 − .0625 = .3125."],
+["Tap drill for 3/8-24 UNF?",["Q (.3320)","5/16 (.3125)","R (.3390)","U (.3680)"],".375 − .042","Chart: 3/8-24 uses Q, .3320."],
+["Tap drill for 1/2-13 UNC?",["27/64 (.4219)","29/64 (.4531)","7/16 (.4375)","1/2 (.5000)"],"Pitch is 1/13 = .077","Chart: 1/2-13 uses 27/64, .4219. Check: .500 − .077 = .423."],
+["Tap drill for 1/2-20 UNF?",["29/64 (.4531)","27/64 (.4219)","15/32 (.4688)","31/64 (.4844)"],".500 − .050","Chart: 1/2-20 uses 29/64, .4531."],
+["Tap drill for 10-32?",["#21 (.1590)","#25 (.1495)","#29 (.1360)","#36 (.1065)"],"10-32 is the fine one.","Chart: 10-32 uses #21, .1590. 10-24 uses #25."],
+["Tap drill for 10-24?",["#25 (.1495)","#21 (.1590)","#16 (.1770)","#29 (.1360)"],"Coarse, so smaller than #21.","Chart: 10-24 uses #25, .1495."],
+["Tap drill for 3/4-10 UNC?",["21/32 (.6562)","11/16 (.6875)","5/8 (.6250)","3/4 (.7500)"],".750 − .100","Chart: 3/4-10 uses 21/32, .6562. 11/16 is for 3/4-16."],
+["Tap drill for M6 x 1?",["5.00 mm","6.00 mm","4.20 mm","5.50 mm"],"Metric: diameter minus pitch.","6 − 1 = 5.00 mm, and the chart lists 5.00 mm."],
+["Tap drill for M8 x 1.25?",["6.70 mm","7.00 mm","8.00 mm","6.00 mm"],"8 − 1.25","The chart lists 6.70 mm for M8 x 1.25. 7.00 mm is for the fine M8 x 1."],
+["Tap drill for M10 x 1.5?",["8.50 mm","8.70 mm","10.20 mm","9.00 mm"],"10 − 1.5","10 − 1.5 = 8.50 mm. 8.70 mm is for M10 x 1.25."],
+["Tap drill for M12 x 1.75?",["10.20 mm","10.80 mm","12.00 mm","10.50 mm"],"12 − 1.75","The chart lists 10.20 mm. 10.80 mm is for M12 x 1.25."],
+["Quick rule to estimate an inch tap drill?",["Major diameter minus pitch","Major diameter plus pitch","Major diameter times TPI","Minor diameter plus pitch"],"Works for metric too.","Tap drill ≈ major diameter − pitch, about 75% thread. 1/4-20: .250 − .050 = .200, the chart says #7 = .201."],
+["Which drill is the largest?",["Z","A","#1","#80"],"Number drills run backwards.","Number drills get bigger as the number gets smaller, #80 is .0135 and #1 is .2280. Letter drills sit above that, A is .2340 and Z is .4130."],
+["Which drill is the smallest?",["#80","#1","A","1/64"],"Biggest number.","#80 is .0135, even smaller than 1/64 (.0156)."],
+["Tap drill for a 1/4-18 pipe thread (NPSC)?",["7/16","11/32","23/32","1/4"],"Pipe sizes are nominal, not the real diameter.","Chart: 1/4-18 pipe uses 7/16. Pipe thread sizes are nominal, so the drill is much bigger than 1/4."],
+["Tap drill for a 1/2-14 pipe thread (NPSC)?",["23/32","59/64","7/16","1/2"],"Bigger than 1/2.","Chart: 1/2-14 pipe uses 23/32. 59/64 is for 3/4-14."],
+["Decimal equivalent of 5/16?",[".3125",".3160",".5160",".2500"],"Half of 5/8 (.625).","5 ÷ 16 = .3125."],
+["Decimal equivalent of 3/16?",[".1875",".1660",".3125",".1625"],"Half of 3/8 (.375).","3 ÷ 16 = .1875."],
+["Decimal equivalent of 7/16?",[".4375",".4219",".4531",".7160"],"1/16 less than 1/2.","7 ÷ 16 = .4375."],
+["Decimal equivalent of 1/64?",[".0156",".0160",".0640",".0135"],"1/32 is .0312.","1 ÷ 64 = .0156. .0135 is a #80 drill."]
+]],
+['Hole Features','Unit 11 and Section 7 notes',[
+["Reaming produces...",["A very true and accurately sized hole","A cone shaped enlargement at the end of a hole","A flat seat for a bolt head","A pattern of ridges for grip"],"It finishes a drilled hole.","Reaming takes a slightly undersize drilled hole to an accurate size with a smooth wall."],
+["A spotface is...",["A shallow flat surface so a bolt head or washer seats squarely","A deep step for a socket head cap screw","A cone for a flat head screw","A threaded hole"],"Seating surface.","A spotface is a flat bearing or seating surface, cut just deep enough to clean up a rough face."],
+["A countersink is...",["A cone shaped enlargement at the end of a hole","A flat bottomed cylindrical enlargement","A rounded outside edge on a shaft","A slot in a hub"],"Flat head screws and rivets.","A countersink is a cone at the end of a hole so flat head screws and rivets sit flush."],
+["Common included angle of a countersink for an inch flat head screw?",["82°","118°","60°","45°"],"Not the drill point angle.","Inch flat head screws use 82°. 118° is the standard drill point angle."],
+["A counterbore and a spotface both use this symbol. Which one is deeper?",["Counterbore","Spotface","They are always the same depth","Neither has a depth"],"Which one sinks the whole screw head?","A counterbore is deep enough to sink the screw head below the surface. A spotface only cleans up a flat seat.","cbore"],
+["Name this hole symbol.",["Countersink","Counterbore","Depth","Diameter"],"Cone shape.","A V shape is the countersink symbol.","csk"],
+["Name this hole symbol.",["Depth (deep)","Countersink","Counterbore","Datum"],"Arrow pointing down.","This is the depth symbol, it tells how deep a hole or counterbore goes.","depth"],
+["A counterdrill is...",["A larger hole that steps down to a smaller hole with a cone shaped shoulder","A hole drilled at an angle","A reamed hole","Two holes drilled from opposite sides"],"Made with a drill, not a flat cutter.","Counterdrilling leaves the drill point's cone at the step, where a counterbore has a flat shoulder."],
+["A chamfer is...",["An angled cut that bevels a sharp edge","A rounded inside corner","A threaded section","A pattern for grip"],"Removes burrs.","A chamfer bevels an edge to remove burrs and sharp corners and help parts start into holes."],
+["What does a key in a keyseat and keyway do?",["Stops a gear or pulley from spinning on its shaft","Locks a thread","Seals oil in","Holds a bearing race"],"Think motor shaft and pulley.","The key locks the hub to the shaft so they turn together and the part cannot rotate on the shaft."],
+["The slot cut in the SHAFT is called the...",["Keyseat","Keyway","Spline","Knurl"],"Shaft = seat.","Keyseat is the slot in the shaft. Keyway is the slot in the hub that slides over it."],
+["Knurling is...",["A pattern of ridges rolled onto a surface for grip","A cut for a key","A mirror finish","A hole with threads"],"Think of a tool handle.","Knurling presses a straight or diamond pattern into a surface so it is easy to grip."],
+["Broaching is...",["Pushing or pulling a tool with a series of teeth through to cut a shape","Rolling threads","Drilling in steps","Grinding a flat"],"Each tooth cuts a little more.","A broach has rows of teeth, each a little bigger, used for shapes like keyways in hubs and square or hex holes."],
+["A blind hole...",["Does not go all the way through the part","Goes all the way through","Is always threaded","Has no tolerance"],"Opposite of THRU.","A blind hole stops at a depth. A THRU hole goes all the way through."],
+["What angle is the cone at the bottom of a drilled blind hole?",["118°","82°","90°","60°"],"Standard drill point.","A standard twist drill point is 118°, so a drilled blind hole has that cone at the bottom."],
+["Callout: Ø.129 THRU. What does it mean?",["Drill a .129 diameter hole all the way through","Drill .129 deep","Tap a .129 thread","Counterbore to .129"],"THRU.","Ø = diameter, THRU = all the way through the part."],
+["Callout: Ø.625 ↧1.00, ⌴Ø.875 ↧.500. What is the counterbore diameter?",[".875",".625","1.00",".500"],"Read the line with the counterbore symbol.","The ⌴ line is the counterbore: Ø.875, .500 deep."],
+["Same callout: Ø.625 ↧1.00, ⌴Ø.875 ↧.500. How deep is the counterbore?",[".500","1.00",".875",".625"],"Depth symbol on the counterbore line.","The counterbore line reads ↧.500, so it is .500 deep."],
+["Same callout: Ø.625 ↧1.00, ⌴Ø.875 ↧.500. How deep is the Ø.625 hole?",["1.00",".500",".875",".375"],"First line.","The first line is the hole itself: Ø.625, 1.00 deep."],
+["A tapped hole is...",["A hole with internal threads cut by a tap","A hole with a cone on top","A hole that is reamed","A hole with a flat bottom"],"Tap cuts thread.","A tap cuts internal threads into a drilled hole."]
+]],
+['Dimensioning','Section 9 notes',[
+["Name this dimensioning symbol.",["Diameter","Radius","Datum","Position"],"Circle with a slash.","Ø means diameter.","diam"],
+["What does SR mean on a print?",["Spherical radius","Square radius","Surface roughness","Set radius"],"S is for sphere.","SR = spherical radius, the radius of a ball shaped surface."],
+["What does SØ mean on a print?",["Spherical diameter","Slot diameter","Square diameter","Shaft diameter"],"S is for sphere.","SØ = spherical diameter."],
+["2X in front of a dimension means...",["The feature appears two times (2 places)","Double the dimension","Use 2:1 scale","The tolerance is doubled"],"Count the features.","2X means two places, the dimension applies to two identical features."],
+["Chamfer callout .12 X 45°. What is the .12?",["The leg (setback) distance of the chamfer","The length of the angled face","The depth of a hole","A radius"],"Measured along the edge.",".12 is how far the chamfer runs back along the side, at 45°."],
+["How long is the angled face of a .12 X 45° chamfer?",[".170",".120",".240",".085"],"c = √(a² + b²)","Both legs are .12. √(.12² + .12²) = √.0288 = .1697, about .170. Shortcut: leg × 1.414."],
+["Inch dimensions under 1 are written...",["With no zero before the decimal (.50)","With a zero before the decimal (0.50)","As fractions only","With in after them"],"Inch vs metric rule.","Inch prints leave off the leading zero, .50. Metric prints use it, 0.5."],
+["A metric dimension less than 1 mm is written...",["0.5",".5","5.0","1/2"],"Opposite of inch.","Metric uses a zero before the decimal, 0.5."],
+["A fillet is...",["A rounded inside (interior) corner","A rounded outside corner","A beveled edge","A cone on a hole"],"Fills in the corner.","Fillet = inside corner rounded. Round = outside corner rounded."],
+["A round is...",["A rounded outside (exterior) corner or edge","A rounded inside corner","A spherical radius","A bolt circle"],"Opposite of a fillet.","Round = exterior edge rounded off."],
+["5 holes are equally spaced on a bolt circle. What is the angle between holes?",["72°","60°","45°","90°"],"360 ÷ number of holes","360 ÷ 5 = 72°."],
+["6 holes equally spaced on a bolt circle. Angle between holes?",["60°","72°","36°","30°"],"360 ÷ 6","360 ÷ 6 = 60°."],
+["8 holes equally spaced on a bolt circle. Angle between holes?",["45°","40°","60°","30°"],"360 ÷ 8","360 ÷ 8 = 45°."],
+["An angled cut makes 34° with the edge. What is the angle on the other side of it, along the same straight edge?",["146°","56°","124°","326°"],"A straight line is 180°.","Angles along a straight line add to 180°. 180 − 34 = 146°."],
+["A dimension in parentheses, like (50), is a...",["Reference dimension, for information only","Basic dimension","Metric conversion","Critical dimension"],"No tolerance applies.","Parentheses mark a reference dimension. It is not used to make or inspect the part."],
+["Name this symbol.",["Basic dimension","Reference dimension","Inspection dimension","Datum target"],"Boxed number.","A boxed number is a basic dimension, theoretically exact. Its tolerance comes from a feature control frame.","basic"],
+["Name this symbol.",["Dimension origin","Datum feature","Leader line","Center line"],"Small circle at one end.","The dimension origin symbol shows which end the measurement starts from.","orig"],
+["Which line has an arrow pointing to a feature and carries a note?",["Leader line","Extension line","Dimension line","Center line"],"It leads the note to the feature.","A leader line connects a note, like a hole callout, to its feature."],
+["Which lines extend from the object to show where a dimension starts and ends?",["Extension lines","Leader lines","Hidden lines","Cutting plane lines"],"They extend the edges.","Extension lines come off the part. The dimension line with arrows runs between them."],
+["1.250 in as a fraction?",["1 1/4","1 1/2","1 1/8","1 3/8"],".250 = ?",".250 = 1/4, so 1.250 = 1 1/4."],
+[".375 in as a fraction?",["3/8","3/16","5/8","3/4"],"Three eighths.",".375 = 3/8."],
+[".125 in as a fraction?",["1/8","1/16","1/4","3/8"],"Half of .250.",".125 = 1/8."],
+[".562 in is closest to which fraction?",["9/16","5/8","1/2","7/16"],"Sixteenths.","9 ÷ 16 = .5625, rounds to .562."]
+]],
+['GD&T Symbols','GD&T Basics sheet and textbook Appendix D',[
+["Name this GD&T symbol.",["Straightness","Flatness","Profile of a line","Parallelism"],"One line.","A single straight line is straightness, a form control.","straight"],
+["Name this GD&T symbol.",["Flatness","Parallelism","Angularity","Profile of a surface"],"Slanted box.","The parallelogram is flatness, a form control.","flat"],
+["Name this GD&T symbol.",["Circularity","Concentricity","Position","Cylindricity"],"One circle.","A single circle is circularity (roundness), a form control.","circ"],
+["Name this GD&T symbol.",["Cylindricity","Circularity","Total runout","Position"],"Circle with two slanted lines.","Circle with two tangent slanted lines is cylindricity, a form control.","cyl"],
+["Name this GD&T symbol.",["Profile of a line","Profile of a surface","Circular runout","Angularity"],"Open arc.","An open arc is profile of a line.","pline"],
+["Name this GD&T symbol.",["Profile of a surface","Profile of a line","Circularity","Datum feature"],"Closed arc.","A closed half circle is profile of a surface.","psurf"],
+["Name this GD&T symbol.",["Angularity","Perpendicularity","Parallelism","Profile of a line"],"Shaped like an angle.","This is angularity, an orientation control.","ang"],
+["Name this GD&T symbol.",["Perpendicularity","Straightness","Position","Angularity"],"Upside down T.","This is perpendicularity, an orientation control.","perp"],
+["Name this GD&T symbol.",["Parallelism","Flatness","Total runout","Angularity"],"Two slanted lines.","Two parallel slanted lines is parallelism, an orientation control.","para"],
+["Name this GD&T symbol.",["Position","Concentricity","Circularity","Symmetry"],"Crosshair.","Circle with a crosshair is position, a location control.","pos"],
+["Name this GD&T symbol.",["Concentricity","Circularity","Position","Cylindricity"],"Two circles, same center.","Two concentric circles is concentricity. Your textbook table shows it as NONE in the current ASME Y14.5, it is still in ISO.","conc"],
+["Name this GD&T symbol.",["Symmetry","Straightness","Flatness","Profile of a surface"],"Three lines, middle one longest.","This is symmetry. Like concentricity, your book shows it as NONE in the current ASME Y14.5 but it is in ISO.","sym"],
+["Name this GD&T symbol.",["Circular runout","Total runout","Angularity","Position"],"One arrow.","One arrow is circular runout. Two arrows is total runout.","crun"],
+["Name this GD&T symbol.",["Total runout","Circular runout","Parallelism","Cylindricity"],"Two arrows.","Two arrows on a base line is total runout.","trun"],
+["Name this modifier.",["Maximum material condition (MMC)","Least material condition (LMC)","Free state","Tangent plane"],"M.","Circled M = maximum material condition. In ASME it is also used for maximum material boundary.","mM"],
+["Name this modifier.",["Least material condition (LMC)","Maximum material condition (MMC)","Projected tolerance zone","Unequally disposed profile"],"L.","Circled L = least material condition.","mL"],
+["Name this modifier.",["Projected tolerance zone","Profile","Position","Parallelism"],"P.","Circled P = projected tolerance zone, often used on threaded holes so the zone extends above the part.","mP"],
+["Name this modifier.",["Free state","Flatness","Feature of size","Full indicator movement"],"F.","Circled F = free state, the part is checked without being clamped or restrained.","mF"],
+["Name this modifier.",["Tangent plane","Total runout","Translation","Thread"],"T.","Circled T = tangent plane.","mT"],
+["Name this modifier.",["Unequally disposed profile","Unilateral","Unified thread","Universal"],"U, used with profile.","Circled U = unequally disposed profile. ISO writes it as UZ.","mU"],
+["Name this modifier.",["Independency","Inspection","Internal","Intersection"],"I.","Circled I = independency. Your book shows it as NONE in ISO.","mI"],
+["Name this ASME symbol.",["Translation","Dynamic profile","Datum target","Direction"],"Open triangle on its side.","The sideways open triangle is translation, ASME only.","trans"],
+["Name this ASME symbol.",["Dynamic profile","Translation","Datum feature","Angularity"],"Small triangle.","The small upright triangle is dynamic profile, ASME only, NONE in ISO.","dyn"],
+["Name this symbol.",["Datum feature","Basic dimension","Feature control frame","Position"],"Triangle and a lettered box.","A triangle attached to a box with a letter identifies a datum feature.","datum"],
+["Name this symbol.",["All around","All over","Position","Circularity"],"Circle at the bend in the leader.","A circle on the leader is all around. All over has two circles. You noted these from welding symbols too.","allar"],
+["Which symbol is perpendicularity?",["@perp","@para","@ang","@straight"],"Upside down T.","Perpendicularity looks like an upside down T."],
+["Which symbol is total runout?",["@trun","@crun","@para","@cyl"],"Two arrows.","Total runout has two arrows on a base line."]
+]],
+['GD&T Concepts','GD&T Basics sheet and textbook Appendix D',[
+["Which is NOT one of the 4 fundamental elements of GD&T?",["Finish","Size","Location","Orientation"],"Size, Location, Orientation, ...","The four are Size, Location, Orientation and Form (SLOF)."],
+["Straightness, flatness, circularity and cylindricity are what type of control?",["Form","Orientation","Location","Runout"],"They only control shape.","These four are form controls."],
+["Which controls NEVER reference a datum?",["Form controls","Orientation controls","Runout controls","Position"],"They describe shape on their own.","Form controls (straightness, flatness, circularity, cylindricity) stand alone with no datum."],
+["Parallelism, perpendicularity and angularity are what type of control?",["Orientation","Form","Location","Profile"],"Angle relationship to a datum.","These three are orientation controls and need a datum."],
+["Position is what type of control?",["Location","Orientation","Form","Runout"],"Where something is.","Position is a location control. The sheet marks it LO, it controls location and orientation."],
+["Profile of a surface can control which elements?",["Size, location, orientation and form","Form only","Location only","Orientation only"],"The sheet marks it SLOF.","Profile is the most powerful control, it can control all four (SLOF)."],
+["Circular and total runout control which elements?",["Location, orientation and form","Size only","Form only","Size and location only"],"The sheet marks it LOF.","Runout controls location, orientation and form (LOF) about a datum axis."],
+["Runout always needs...",["A datum axis","No datum","Three datums","A basic dimension of 0"],"The part spins on it.","Runout is checked by rotating the part about its datum axis with an indicator."],
+["How is total runout different from circular runout?",["The indicator also moves along the whole surface","It uses no datum","It is checked without rotating","It only checks one cross section"],"Two arrows, whole surface.","Circular checks one circle at a time. Total moves the indicator along the length while rotating, covering the whole surface."],
+["In the current ASME Y14.5 table in your book, which two symbols show NONE?",["Concentricity and symmetry","Position and profile","Flatness and straightness","Runout and total runout"],"They are still in ISO.","ASME Y14.5-2018 removed concentricity and symmetry. ISO still has them."],
+["MMC (maximum material condition) of a SHAFT is its...",["Largest size","Smallest size","Nominal size","Basic size"],"Most metal on the part.","A shaft has the most material when it is biggest."],
+["MMC of a HOLE is its...",["Smallest size","Largest size","Nominal size","Basic size"],"Most metal left in the part.","A hole leaves the most material when it is smallest."],
+["LMC of a hole is its...",["Largest size","Smallest size","Mean size","Basic size"],"Least metal left.","The biggest hole leaves the least material."],
+["A flatness tolerance zone is...",["Two parallel planes","A cylinder","Two concentric circles","One plane"],"The surface must fit between.","Flatness: all of the surface must lie between two parallel planes the tolerance apart."],
+["A circularity tolerance zone is...",["Two concentric circles","Two parallel planes","A cylinder","Two concentric cylinders"],"Checked one cross section at a time.","Circularity: each circular cross section must fit between two concentric circles."],
+["A cylindricity tolerance zone is...",["Two concentric cylinders","Two concentric circles","Two parallel planes","A sphere"],"Whole length at once.","Cylindricity: the whole surface fits between two concentric cylinders."],
+["A Ø in front of a position tolerance means the tolerance zone is...",["A cylinder","Two parallel planes","A square","A sphere"],"Diameter symbol in the frame.","The Ø makes the zone a cylinder that the hole's axis must stay inside."],
+["In a feature control frame, what comes right after the symbol?",["The tolerance (with Ø and any modifier)","The primary datum","The basic dimension","The part number"],"Symbol, tolerance, datums.","Order: symbol, tolerance with Ø and modifiers, then datums as primary, secondary, tertiary."],
+["In a frame reading position | Ø.010 Ⓜ | A | B | C, which is the primary datum?",["A","B","C","Ⓜ"],"First datum listed.","Datums are listed in order of importance. The first, A, is primary."],
+["Which standard covers GD&T in the United States?",["ASME Y14.5","ISO 9001","ANSI Z87.1","NEC"],"Written at the top of your sheet.","ASME Y14.5 is the US GD&T standard. ISO has its own GD&T standards used internationally."]
+]]];
+const STARTER={id:'starter-print-reading',title:'Print Reading Units 7 to 13',updated:'2026-12-05',questions:STARTER_DECKS.flatMap(([topic,src,qs])=>qs.map(q=>({topic,src,q:q[0],a:q[1],hint:q[2],why:q[3],sym:q[4]||''})))};
+
+/* ---------- library and save files ---------- */
+const FORMAT='study-showdown';
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let LIB=store.get('ss-lib')||[];
+if(!LIB.some(g=>g.id===STARTER.id))LIB.unshift(STARTER);
+const saveLib=()=>store.set('ss-lib',LIB);
+const best=()=>store.get('ss-best')||{};
+const uid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const topicsOf=g=>[...new Set(g.questions.map(q=>q.topic||'General'))];
+function cleanQ(o){
+  if(!o||typeof o!=='object')return null;
+  const a=Array.isArray(o.a)?o.a:(o.correct!=null?[o.correct,...(o.wrong||[])]:null);
+  if(!a||a.length<2||!o.q)return null;
+  return {topic:String(o.topic||'General').slice(0,80),src:String(o.src||'').slice(0,120),q:String(o.q).slice(0,400),a:a.slice(0,4).map(x=>String(x).slice(0,200)),hint:String(o.hint||'').slice(0,300),why:String(o.why||'').slice(0,600),sym:P[o.sym]?o.sym:''};
+}
+function fileOf(g){return JSON.stringify({format:FORMAT,version:1,id:g.id,title:g.title,updated:g.updated,questions:g.questions},null,1)}
+function parseFile(txt){
+  const d=JSON.parse(txt);const raw=Array.isArray(d)?d:d.questions;
+  if(!Array.isArray(raw))throw new Error('No questions found in that file.');
+  const qs=raw.map(cleanQ).filter(Boolean);
+  if(!qs.length)throw new Error('That file has no usable questions.');
+  return {id:typeof d.id==='string'?d.id.slice(0,60):uid(),title:String(d.title||'Loaded game').slice(0,80),updated:String(d.updated||today()).slice(0,10),questions:qs};
+}
+const safeName=t=>(t.replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()||'Study game');
+async function saveFile(g,msgEl,boxEl){
+  boxEl.hidden=true;const data=fileOf(g),name=safeName(g.title)+'.json';
+  const dl=await (window.claude?.use?.('downloads')||Promise.resolve(null)).catch(()=>null);
+  if(dl){try{await dl.save({filename:name,data});flash(msgEl,'Saved '+name+'. Keep it with your class files.');return}catch(e){if(e?.code==='declined'){flash(msgEl,'Save cancelled.');return}if(e?.code==='rate_limited'){flash(msgEl,'A save is already open, finish that one first.');return}}}
+  if(!window.claude){try{const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);flash(msgEl,'Saved '+name+'. Keep it with your class files.');return}catch(e){}}
+  boxEl.querySelector('textarea').value=data;boxEl.hidden=false;flash(msgEl,'Copy the text below into a file named '+name+'.');
+}
+function flash(el,t,err){el.textContent=t;el.className='msg'+(err?' err':'');el.hidden=false}
+
+/* ---------- views ---------- */
+const VIEWS=['lib','game','edit','play','end'];
+let view='lib';
+function show(v){view=v;VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);window.scrollTo(0,0);if(v!=='play')clearInterval(tick)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const v=g.dataset.go;if(v==='lib')renderLib();if(v==='game')openGame(CUR.id);else show(v)});
+
+function renderLib(){
+  const b=best();
+  $('games').innerHTML=LIB.map((g,i)=>'<button class="gcard" data-id="'+esc(g.id)+'"><span class="ic" style="background:'+COLORS[i%COLORS.length]+'">'+SY(i===0&&g.id===STARTER.id?'pos':'book',34)+'</span><b>'+esc(g.title)+'</b><small>'+g.questions.length+' questions · '+topicsOf(g).length+' topics · '+esc(g.updated)+'</small><span class="best">'+(b[g.id]?'Best '+b[g.id].toLocaleString():'Not played yet')+'</span></button>').join('')+
+  '<button class="gcard add" id="addCard"><span class="ic" style="background:var(--line)"><svg width="30" height="30" viewBox="0 0 30 30" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M15 5V25M5 15H25"/></svg></span><b>New game</b><small>Paste notes or add photos and files</small><span></span></button>';
+  show('lib');
+}
+$('games').addEventListener('click',e=>{const c=e.target.closest('.gcard');if(!c)return;if(c.id==='addCard')openEditor(null);else openGame(c.dataset.id)});
+$('newBtn').onclick=()=>openEditor(null);
+$('loadBtn').onclick=()=>$('loadFile').click();
+$('loadFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const g=parseFile(await f.text());const i=LIB.findIndex(x=>x.id===g.id);if(i>=0)LIB[i]=g;else LIB.push(g);saveLib();renderLib();flash($('libMsg'),'Loaded "'+g.title+'", '+g.questions.length+' questions.');}
+  catch(err){flash($('libMsg'),'Could not load that file. '+(err.message||'Make sure it is a Study Showdown save file.'),true)}
+};
+
+let CUR=null,opt={mode:'timed',len:10},pickT=new Set();
+function seg(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v)})}
+seg('modeSeg',v=>opt.mode=v);seg('lenSeg',v=>opt.len=+v);
+function openGame(id){
+  CUR=LIB.find(g=>g.id===id);if(!CUR)return renderLib();
+  $('gTitle').textContent=CUR.title;
+  const b=best()[CUR.id];
+  $('gMeta').textContent=CUR.questions.length+' questions · updated '+CUR.updated+(b?' · best '+b.toLocaleString():'');
+  const ts=topicsOf(CUR);pickT=new Set(ts);
+  $('gTopics').innerHTML=ts.map(t=>'<button class="chip on" data-t="'+esc(t)+'">'+esc(t)+' <span style="opacity:.6">'+CUR.questions.filter(q=>(q.topic||'General')===t).length+'</span></button>').join('');
+  $('gameMsg').hidden=true;$('gameJson').hidden=true;
+  $('delBtn').textContent=CUR.id===STARTER.id?'Reset':'Remove';
+  show('game');
+}
+$('gTopics').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const t=c.dataset.t;if(pickT.has(t)&&pickT.size>1){pickT.delete(t);c.classList.remove('on')}else{pickT.add(t);c.classList.add('on')}});
+$('playBtn').onclick=()=>start(CUR.questions.filter(q=>pickT.has(q.topic||'General')));
+$('saveBtn').onclick=()=>saveFile(CUR,$('gameMsg'),$('gameJson'));
+$('editBtn').onclick=()=>openEditor(CUR);
+let delArm=0;
+$('delBtn').onclick=()=>{
+  if(Date.now()-delArm>4000){delArm=Date.now();flash($('gameMsg'),CUR.id===STARTER.id?'Tap Reset again to put the starter game back to the original questions.':'Tap Remove again to take this game out of this browser. Your save file is not touched.');return}
+  delArm=0;LIB=LIB.filter(g=>g.id!==CUR.id);if(CUR.id===STARTER.id)LIB.unshift(STARTER);saveLib();renderLib();
+};
+
+/* ---------- builder ---------- */
+let ED=null,FILES=[],count=10,ctl=null;
+seg('countSeg',v=>count=+v);
+function openEditor(g){
+  ED=g?JSON.parse(JSON.stringify(g)):{id:uid(),title:'',updated:today(),questions:[]};
+  ED.isNew=!g;
+  $('eTitle').value=ED.title;$('eTopic').value='';$('eText').value='';FILES=[];renderFiles();$('genMsg').hidden=true;
+  renderQs();show('edit');
+}
+$('editBack').onclick=()=>{if(ED&&!ED.isNew)openGame(ED.id);else renderLib()};
+$('pickBtn').onclick=()=>$('eFiles').click();
+$('eFiles').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+function addFiles(list){for(const f of list){if(f.name.toLowerCase().endsWith('.json')){f.text().then(t=>{try{const g=parseFile(t);ED.questions.push(...g.questions);renderQs();flash($('genMsg'),'Added '+g.questions.length+' questions from '+f.name+'.')}catch(err){flash($('genMsg'),'Could not read '+f.name+'.',true)}});continue}FILES.push(f)}renderFiles()}
+function renderFiles(){$('flist').innerHTML=FILES.map((f,i)=>'<span class="fchip">'+esc(f.name.length>28?f.name.slice(0,25)+'…':f.name)+'<button data-i="'+i+'" aria-label="Remove file">×</button></span>').join('')}
+$('flist').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FILES.splice(+b.dataset.i,1);renderFiles()}});
+
+function renderQs(){
+  $('eCount').textContent=ED.questions.length+' question'+(ED.questions.length===1?'':'s');
+  $('qlist').innerHTML=ED.questions.map((q,i)=>'<details class="qedit" data-i="'+i+'"><summary><span class="n">'+(i+1)+'</span><span class="t">'+esc(q.q||'New question')+'<small>'+esc(q.a[0]||'')+'</small></span></summary><div class="body">'+
+    '<input type="text" data-f="q" value="'+esc(q.q)+'" placeholder="Question">'+
+    '<div class="two"><input type="text" class="ok" data-f="a0" value="'+esc(q.a[0])+'" placeholder="Correct answer"><input type="text" data-f="a1" value="'+esc(q.a[1]||'')+'" placeholder="Wrong answer"><input type="text" data-f="a2" value="'+esc(q.a[2]||'')+'" placeholder="Wrong answer"><input type="text" data-f="a3" value="'+esc(q.a[3]||'')+'" placeholder="Wrong answer"></div>'+
+    '<input type="text" data-f="hint" value="'+esc(q.hint)+'" placeholder="Hint">'+
+    '<textarea rows="2" data-f="why" placeholder="Why it is right">'+esc(q.why)+'</textarea>'+
+    '<div class="two"><input type="text" data-f="topic" value="'+esc(q.topic)+'" placeholder="Topic"><input type="text" data-f="src" value="'+esc(q.src)+'" placeholder="Source"></div>'+
+    '<button class="del" data-del="'+i+'">Delete question</button></div></details>').join('');
+}
+$('qlist').addEventListener('input',e=>{const el=e.target,f=el.dataset.f;if(!f)return;const i=+el.closest('.qedit').dataset.i,q=ED.questions[i];if(f[0]==='a'&&f.length===2)q.a[+f[1]]=el.value;else q[f]=el.value;if(f==='q'||f==='a0'){const s=el.closest('.qedit').querySelector('summary .t');s.firstChild.textContent=q.q||'New question';s.querySelector('small').textContent=q.a[0]||''}});
+$('qlist').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){ED.questions.splice(+d.dataset.del,1);renderQs()}});
+$('addQ').onclick=()=>{ED.questions.push({topic:$('eTopic').value.trim()||'General',src:'',q:'',a:['','','',''],hint:'',why:'',sym:''});renderQs();const all=$('qlist').querySelectorAll('.qedit');const last=all[all.length-1];last.open=true;last.scrollIntoView({behavior:'smooth',block:'center'});last.querySelector('input').focus({preventScroll:true})};
+function finishEdit(){
+  ED.title=$('eTitle').value.trim()||'Untitled game';
+  ED.questions=ED.questions.map(q=>({...q,a:q.a.map(s=>String(s||'').trim()).filter(Boolean)})).filter(q=>q.q.trim()&&q.a.length>=2);
+  if(!ED.questions.length){flash($('genMsg'),'Add at least one question with a question and two answers first.',true);return null}
+  ED.updated=today();delete ED.isNew;
+  let g=ED;
+  const i=LIB.findIndex(x=>x.id===g.id);if(i>=0)LIB[i]=g;else LIB.push(g);
+  if(!saveLib())flash($('genMsg'),'This browser would not keep the game, use Save game + file so you do not lose it.',true);
+  return g;
+}
+$('doneBtn').onclick=()=>{const g=finishEdit();if(g)openGame(g.id)};
+$('doneSave').onclick=()=>{const g=finishEdit();if(g){openGame(g.id);saveFile(g,$('gameMsg'),$('gameJson'))}};
+
+/* ---------- making questions with Claude ---------- */
+async function toJpeg(file){
+  const bmp=await createImageBitmap(file);const m=1568,s=Math.min(1,m/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+}
+let pdfLib=null;
+function loadPdf(){if(pdfLib)return pdfLib;pdfLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(window.pdfjsLib)}catch(e){rej(e)}};s.onerror=rej;document.head.appendChild(s)});return pdfLib}
+async function pdfText(file){
+  const lib=await loadPdf();const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;let out='';
+  for(let p=1;p<=Math.min(doc.numPages,60);p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();out+='\n[page '+p+']\n'+tc.items.map(i=>i.str).join(' ')}
+  return out;
+}
+function prompt(material,n,topic,avoid){
+  return 'You are writing multiple choice practice questions for a trade school student (industrial maintenance, print reading, electrical). Use ONLY the study material below and any attached photos of notes, charts or textbook pages. Read tables and charts carefully, copy numbers exactly as printed. When the material is handwritten notes, fix spelling but keep the meaning, and use the plain textbook words the material uses.\n\n'+
+  'Write '+n+' questions. Mix definitions, reading values from charts or tables, and short calculations when the material has formulas. Each question has exactly one clearly correct answer and three believable wrong answers of similar length. No "all of the above" or "none of the above". Do not use em dashes, use commas.\n\n'+
+  'For each question also write: a hint that points toward the answer without giving it away, and "why", one to three sentences explaining why the answer is right (show the math when there is any), and "src", a few words naming where in the material it came from.\n'+
+  'If a question is about one of these drawn symbols, set "sym" to its key and do not describe the symbol in the question text: '+Object.entries(SYMNAMES).map(([k,v])=>k+'='+v).join(', ')+'. Otherwise leave sym empty.\n'+
+  (avoid.length?'\nThe game already has these questions, do not repeat them:\n- '+avoid.slice(-60).join('\n- ')+'\n':'')+
+  '\nReply with only a JSON array, each item shaped like: {"topic":"'+topic.replace(/"/g,'')+'","q":"...","correct":"...","wrong":["...","...","..."],"hint":"...","why":"...","src":"...","sym":""}\n\nSTUDY MATERIAL:\n'+(material||'(See the attached photos.)');
+}
+$('genBtn').onclick=async()=>{
+  const msg=$('genMsg');
+  const sample=await (window.claude?.use?.('sample')||Promise.resolve(null)).catch(()=>null);
+  if(!sample){flash(msg,'Making questions from notes only works when this app is opened inside Claude. Here you can still play, load save files and add questions by hand.',true);return}
+  const typed=$('eText').value.trim();
+  if(!typed&&!FILES.length){flash(msg,'Paste some notes or add a file first.',true);return}
+  const topic=$('eTopic').value.trim()||$('eTitle').value.trim()||'General';
+  $('genBtn').disabled=true;$('stopBtn').hidden=false;ctl=new AbortController();
+  try{
+    let text=typed;const imgs=[];
+    for(const f of FILES){
+      flash(msg,'Reading '+f.name+'...');
+      if(f.type.startsWith('image/'))imgs.push(await toJpeg(f));
+      else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){try{text+='\n\n['+f.name+']\n'+await pdfText(f)}catch(e){flash(msg,'Could not read the PDF '+f.name+'. Take photos of its pages instead.',true);throw {code:'skip'}}}
+      else text+='\n\n['+f.name+']\n'+await f.text();
+    }
+    text=text.slice(0,180000);
+    const lim=imgs.length?await sample.limits().catch(()=>null):null;
+    if(imgs.length&&!lim?.images){flash(msg,'Photos cannot be sent from this view. Paste the text instead, or open this game inside Claude.',true);throw {code:'skip'}}
+    const per=lim?.images?.maxCount||imgs.length||1;
+    const batches=[];if(!imgs.length)batches.push([]);else for(let i=0;i<imgs.length;i+=per)batches.push(imgs.slice(i,i+per));
+    let made=0;
+    for(let b=0;b<batches.length;b++){
+      const n=Math.max(3,Math.round(count/batches.length));
+      flash(msg,'Writing questions'+(batches.length>1?' (part '+(b+1)+' of '+batches.length+')':'')+'. This can take a minute...');
+      const out=await sample.json(prompt(text,n,topic,ED.questions.map(q=>q.q)),{signal:ctl.signal,modelTier:'complex',...(batches[b].length?{images:batches[b]}:{})});
+      const qs=(Array.isArray(out)?out:out?.questions||[]).map(o=>cleanQ({...o,topic:o.topic||topic})).filter(q=>q&&q.a.length===4);
+      ED.questions.push(...qs);made+=qs.length;renderQs();
+    }
+    flash(msg,made?'Added '+made+' questions. Look them over and fix anything before you play.':'No questions came back. Try more detailed notes or clearer photos.',!made);
+    if(!$('eTitle').value.trim())$('eTitle').value=topic;
+  }catch(e){
+    if(e?.code==='skip'){}
+    else if(e?.code==='cancelled')flash(msg,'Stopped.');
+    else if(e?.code==='not_granted')flash(msg,'Claude access was not allowed, so questions can only be added by hand.',true);
+    else if(e?.code==='rate_limited')flash(msg,'Too many requests right now. Wait a minute and try again.',true);
+    else if(e?.code==='invalid_json')flash(msg,'The answer came back in the wrong shape. Try again, or ask for fewer questions.',true);
+    else flash(msg,'Something went wrong making questions. '+(e?.message||''),true);
+  }finally{$('genBtn').disabled=false;$('stopBtn').hidden=true}
+};
+$('stopBtn').onclick=()=>ctl?.abort();
+
+/* ---------- play ---------- */
+let G=null,tick=null;const LIMIT=30;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function start(pool,replay){
+  let qs=shuffle(pool);if(!replay&&opt.len)qs=qs.slice(0,opt.len);
+  if(!qs.length)return;
+  G={pool,qs,i:0,score:0,streak:0,top:0,right:0,missed:[],replay:!!replay,mode:opt.mode};
+  show('play');ask();
+}
+function ask(){
+  clearInterval(tick);const q=G.qs[G.i];
+  G.opts=shuffle(q.a.map((t,k)=>({t,ok:k===0})));G.done=false;G.help=false;G.t0=performance.now();
+  $('pDeck').textContent=CUR.title;$('pNum').textContent=(G.i+1)+' of '+G.qs.length;
+  $('pScore').textContent=G.score.toLocaleString()+' pts';$('pStreak').textContent='Streak '+G.streak;$('pStreak').classList.toggle('hot',G.streak>=3);
+  $('qtopic').textContent=q.topic||'';$('qtext').textContent=q.q;
+  $('qsym').hidden=!q.sym;if(q.sym)$('qsym').innerHTML=SY(q.sym,72);
+  $('hint').hidden=true;$('fb').hidden=true;$('bHint').disabled=!q.hint;$('bFF').disabled=G.opts.length<4;
+  $('tiles').innerHTML=G.opts.map((o,k)=>{const s=o.t[0]==='@'&&P[o.t.slice(1)];return '<button class="tile t'+k+'" data-k="'+k+'">'+shp(k)+(s?'<span class="os">'+SY(o.t.slice(1),40)+'</span>':'<span>'+esc(o.t)+'</span>')+'</button>'}).join('');
+  const timed=G.mode==='timed';$('clock').hidden=!timed;$('bar').hidden=!timed;
+  if(timed){$('bar').style.transform='scaleX(1)';tick=setInterval(()=>{const left=Math.max(0,LIMIT-(performance.now()-G.t0)/1000);$('clock').textContent=Math.ceil(left);$('bar').style.transform='scaleX('+(left/LIMIT)+')';$('bar').style.background=left<8?'var(--bad)':'var(--gold)';if(left<=0)answer(-1)},100)}
+}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b&&!G.done)answer(+b.dataset.k)});
+$('bHint').onclick=()=>{if(G.done)return;$('hint').textContent='Hint: '+G.qs[G.i].hint;$('hint').hidden=false;$('bHint').disabled=true;G.help=true};
+$('bFF').onclick=()=>{if(G.done)return;shuffle(G.opts.map((o,k)=>o.ok?-1:k).filter(k=>k>=0)).slice(0,2).forEach(k=>$('tiles').children[k].classList.add('gone'));$('bFF').disabled=true;G.help=true};
+function answer(k){
+  if(G.done)return;G.done=true;clearInterval(tick);
+  const q=G.qs[G.i],secs=(performance.now()-G.t0)/1000,ok=k>=0&&G.opts[k].ok;let pts=0;
+  if(ok){G.streak++;G.right++;G.top=Math.max(G.top,G.streak);pts=G.mode==='timed'?Math.round(1000*(1-Math.min(secs,LIMIT)/LIMIT/2)):1000;if(G.help)pts=Math.round(pts/2);if(G.streak>=2)pts+=Math.min(G.streak-1,5)*100;G.score+=pts}
+  else{G.streak=0;G.missed.push(q)}
+  [...$('tiles').children].forEach((t,j)=>{const o=G.opts[j];t.disabled=true;if(o.ok){t.classList.add('right');t.insertAdjacentHTML('beforeend','<span class="mark">✓</span>')}else t.classList.add('dim');if(j===k&&!o.ok){t.classList.add('picked','wrong');t.classList.remove('dim')}});
+  const c=q.a[0],cTxt=c[0]==='@'?'the symbol marked ✓':c,fb=$('fb');fb.className='fb '+(ok?'ok':'no');
+  fb.innerHTML='<h2>'+(ok?'Correct +'+pts.toLocaleString():(k<0?'Time is up':'Not this time'))+'</h2>'+(ok?'':'<p class="ans">Answer: '+esc(cTxt)+'</p>')+(q.why?'<p class="why">'+esc(q.why)+'</p>':'')+(q.src?'<p class="src">From: '+esc(q.src)+'</p>':'')+'<button class="btn" id="nx">'+(G.i+1<G.qs.length?'Next question':'See results')+'</button>';
+  fb.hidden=false;$('pScore').textContent=G.score.toLocaleString()+' pts';$('pStreak').textContent='Streak '+G.streak;
+  $('nx').onclick=next;$('nx').focus({preventScroll:true});
+  if(innerWidth<760)fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function next(){G.i++;if(G.i<G.qs.length){ask();window.scrollTo(0,0)}else finish()}
+function finish(){
+  clearInterval(tick);const n=G.qs.length,pct=Math.round(G.right/n*100);
+  if(!G.replay){const b=best();if(!b[CUR.id]||G.score>b[CUR.id]){b[CUR.id]=G.score;store.set('ss-best',b)}}
+  $('endTitle').textContent=pct>=90?'Locked in':pct>=70?'Solid round':pct>=50?'Getting there':'Keep at it';
+  $('endSub').textContent=CUR.title+(G.replay?', missed questions':'')+', '+(G.mode==='timed'?'timed':'study')+' mode.';
+  $('podium').innerHTML=[[G.score.toLocaleString(),'points'],[G.right+'/'+n,'correct'],[pct+'%','accuracy'],[G.top,'best streak']].map(s=>'<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join('');
+  $('missHead').hidden=$('redo').hidden=!G.missed.length;
+  $('missList').innerHTML=G.missed.map(q=>{const c=q.a[0];return '<div class="miss"><p><strong>'+esc(q.q)+'</strong></p>'+(q.sym?'<p>'+SY(q.sym,40)+'</p>':'')+'<p class="a">'+(c[0]==='@'&&P[c.slice(1)]?SY(c.slice(1),36):esc(c))+'</p>'+(q.why?'<p class="w">'+esc(q.why)+'</p>':'')+'</div>'}).join('');
+  show('end');
+}
+$('again').onclick=()=>start(G.replay?G.qs:G.pool,G.replay);
+$('redo').onclick=()=>start(G.missed,true);
+$('quit').onclick=()=>openGame(CUR.id);
+document.addEventListener('keydown',e=>{if(view!=='play')return;if(!G.done&&/^[1-4]$/.test(e.key)){const t=$('tiles').children[+e.key-1];if(t&&!t.classList.contains('gone'))answer(+e.key-1)}else if(G.done&&e.key==='Enter'&&document.activeElement?.id!=='nx')next()});
+renderLib();
+}
+</script>
+</body>
+</html>
