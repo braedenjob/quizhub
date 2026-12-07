@@ -154,7 +154,7 @@ textarea{resize:vertical}
 <section id="v-lib">
   <div class="between">
     <div><h1>Study Showdown</h1><p class="sub">Build a quiz game from your notes, photos or files, play it game show style, then save it as a file you can load again for any class.</p></div>
-    <div class="row"><button class="btn gold" id="newBtn">New game</button><button class="btn line" id="loadBtn">Load save file</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div>
+    <div class="row"><button class="btn gold" id="newBtn">New game</button><button class="btn line" id="loadBtn">Load save file</button><input type="file" id="loadFile" accept=".json,.txt,application/json,text/plain" hidden></div>
   </div>
   <div class="msg" id="libMsg" hidden></div>
   <div class="grid" id="games"></div>
@@ -191,9 +191,9 @@ textarea{resize:vertical}
       <div><span class="lbl">Game name</span><input type="text" id="eTitle" placeholder="Print Reading Final Review"></div>
       <div class="field"><span class="lbl">Topic for these questions</span><input type="text" id="eTopic" placeholder="Unit 11 Hole Features"></div>
       <div class="field"><span class="lbl">Paste notes, study guide text or terms</span><textarea id="eText" rows="7" placeholder="Paste anything here, definitions, a study guide, a list of formulas..."></textarea></div>
-      <div class="drop" id="drop"><b>Add files</b><br>Photos of notes or pages, PDF, TXT<br><button class="btn small" id="pickBtn" style="margin-top:10px">Choose files</button><input type="file" id="eFiles" multiple accept="image/*,.pdf,.txt,.md,.csv" hidden></div>
+      <div class="drop" id="drop"><b>Add files</b><br>Photos of notes or pages, PDF, TXT<br><button class="btn small" id="pickBtn" style="margin-top:10px">Choose files</button><input type="file" id="eFiles" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,application/json,text/plain" hidden></div>
       <div class="flist" id="flist"></div>
-      <div class="field row"><span class="lbl" style="margin:0">Make</span><div class="seg" id="countSeg"><button data-v="10" class="on">10</button><button data-v="15">15</button><button data-v="20">20</button><button data-v="30">30</button></div><span class="lbl" style="margin:0">questions</span></div>
+      <div class="field row"><span class="lbl" style="margin:0">Make</span><div class="seg" id="countSeg"><button data-v="10" class="on">10</button><button data-v="15">15</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="50">50</button><button data-v="75">75</button><button data-v="100">100</button></div><span class="lbl" style="margin:0">questions</span></div>
       <div class="field row"><button class="btn gold" id="genBtn">Make questions</button><button class="btn small line" id="stopBtn" hidden style="color:var(--ink);border-color:var(--ink)">Stop</button></div>
       <div class="msg" id="genMsg" hidden></div>
     </div>
@@ -553,7 +553,17 @@ const drop=$('drop');
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
-function addFiles(list){for(const f of list){if(f.name.toLowerCase().endsWith('.json')){f.text().then(t=>{try{const g=parseFile(t);ED.questions.push(...g.questions);renderQs();flash($('genMsg'),'Added '+g.questions.length+' questions from '+f.name+'.')}catch(err){flash($('genMsg'),'Could not read '+f.name+'.',true)}});continue}FILES.push(f)}renderFiles()}
+async function addFiles(list){
+  for(const f of list){
+    const isImg=f.type.startsWith('image/'),isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+    if(!isImg&&!isPdf){
+      let t='';try{t=await f.text()}catch(e){}
+      if(/^\s*[\[{]/.test(t)){try{const g=parseFile(t);ED.questions.push(...g.questions);if(!$('eTitle').value.trim())$('eTitle').value=g.title;renderQs();flash($('genMsg'),'Loaded '+g.questions.length+' questions from the save file. Tap Save game to keep them.');continue}catch(e){}}
+    }
+    FILES.push(f);
+  }
+  renderFiles();
+}
 function renderFiles(){$('flist').innerHTML=FILES.map((f,i)=>'<span class="fchip">'+esc(f.name.length>28?f.name.slice(0,25)+'…':f.name)+'<button data-i="'+i+'" aria-label="Remove file">×</button></span>').join('')}
 $('flist').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FILES.splice(+b.dataset.i,1);renderFiles()}});
 
@@ -627,10 +637,12 @@ $('genBtn').onclick=async()=>{
     if(imgs.length&&!lim?.images){flash(msg,'Photos cannot be sent from this view. Paste the text instead, or open this game inside Claude.',true);throw {code:'skip'}}
     const per=lim?.images?.maxCount||imgs.length||1;
     const batches=[];if(!imgs.length)batches.push([]);else for(let i=0;i<imgs.length;i+=per)batches.push(imgs.slice(i,i+per));
-    let made=0;
-    for(let b=0;b<batches.length;b++){
-      const n=Math.max(3,Math.round(count/batches.length));
-      flash(msg,'Writing questions'+(batches.length>1?' (part '+(b+1)+' of '+batches.length+')':'')+'. This can take a minute...');
+    let made=0;const CH=20,jobs=[];
+    let left=count;
+    for(let b=0;b<batches.length;b++){let share=Math.max(batches[b].length?2:1,Math.round(left/(batches.length-b)));left=Math.max(0,left-share);while(share>0){const n=Math.min(CH,share);jobs.push({b,n});share-=n}}
+    for(let k=0;k<jobs.length;k++){
+      const {b,n}=jobs[k];
+      flash(msg,'Writing questions'+(jobs.length>1?', part '+(k+1)+' of '+jobs.length+' ('+made+' so far)':'')+'. Each part can take a minute...');
       const out=await sample.json(prompt(text,n,topic,ED.questions.map(q=>q.q)),{signal:ctl.signal,modelTier:'complex',...(batches[b].length?{images:batches[b]}:{})});
       const qs=(Array.isArray(out)?out:out?.questions||[]).map(o=>cleanQ({...o,topic:o.topic||topic})).filter(q=>q&&q.a.length===4);
       ED.questions.push(...qs);made+=qs.length;renderQs();
